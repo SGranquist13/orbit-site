@@ -38,3 +38,5 @@ Capture helpers in `scripts/` expect separately running local Orbit desktop (:14
 
 
 Custom domain: enterorbit.dev is connected to GitHub Pages with HTTPS enforced. Both the apex and www names are covered by the certificate.
+
+This project is developed with Orbit.

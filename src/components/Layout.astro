@@ -21,7 +21,7 @@ const ogImage = Astro.site ? new URL(asset("og.png"), Astro.site).href : asset("
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#050506" />
+    <meta name="theme-color" content="#e7e7e5" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -34,7 +34,7 @@ const ogImage = Astro.site ? new URL(asset("og.png"), Astro.site).href : asset("
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/png" href={asset("favicon.png")} />
     <link rel="apple-touch-icon" href={asset("apple-touch-icon.png")} />
     <script is:inline>

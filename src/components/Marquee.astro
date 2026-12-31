@@ -16,14 +16,7 @@ for (let i = shuffled.length - 1; i > 0; i--) {
   [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
 }
 const half = Math.ceil(shuffled.length / 2);
-const status = ["run", "ok", "info", "merged"];
-// Every 7th pixel (counting across both rows) takes a status colour.
-const rows = [shuffled.slice(0, half), shuffled.slice(half)].map((row, r) =>
-  row.map((title, i) => {
-    const n = r * half + i + 1;
-    return { title, tone: n % 7 === 0 ? status[(n / 7 - 1) % 4] : null };
-  }),
-);
+const rows = [shuffled.slice(0, half), shuffled.slice(half)];
 ---
 
 <section class="marquee" aria-label="A sample of what Orbit does" data-marquee>
@@ -35,10 +28,10 @@ const rows = [shuffled.slice(0, half), shuffled.slice(half)].map((row, r) =>
           <div class="track">
             {[0, 1].map((copy) => (
               <ul class="set" aria-hidden={copy === 1 ? "true" : undefined}>
-                {row.map((it) => (
+                {row.map((title) => (
                   <li>
-                    <span>{it.title}</span>
-                    <i class:list={["px", it.tone && `t-${it.tone}`]}></i>
+                    <span>{title}</span>
+                    <i class="px"></i>
                   </li>
                 ))}
               </ul>
@@ -67,10 +60,6 @@ const rows = [shuffled.slice(0, half), shuffled.slice(half)].map((row, r) =>
   .set { display: flex; flex: none; list-style: none; margin: 0; padding: 0; }
   .set li { display: flex; align-items: center; flex: none; font-size: 15px; font-weight: 500; line-height: 24px; color: var(--mute); white-space: nowrap; }
   .px { display: block; width: 6px; height: 6px; margin-inline: 28px; background: var(--line-strong); flex: none; }
-  .t-run { background: var(--run); }
-  .t-ok { background: var(--ok); }
-  .t-info { background: var(--info); }
-  .t-merged { background: var(--merged); }
   @keyframes drift { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .track { animation: none; } .row { padding-left: 64px; } }
 </style>

@@ -3,13 +3,19 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 :root {
-  --bg: #050506; --panel: #0b0b0d; --raised: #121215; --line: #1f1f24; --line-strong: #34343b;
-  --fg: #ececef; --dim: #a2a2aa; --mute: #63636c;
-  --run: #f2b53a; --ok: #3fd88a; --bad: #ff5468; --info: #72a2ff; --merged: #b28cff;
-  --paper: #f3f3f1; --ink: #111113;
-  --hard: 4px 4px 0 0 #000, 4px 4px 0 1px var(--line-strong);
-  --hard-sm: 2px 2px 0 0 #000, 2px 2px 0 1px var(--line-strong);
-  --pop: 0 40px 120px -20px rgb(0 0 0 / .9), 0 0 0 1px var(--line-strong);
+  /* Neutral greys, after the desktop app's Paper theme. Hue only ever means something. */
+  --bg: #e7e7e5; --bg-alt: #dbdbd8; --panel: #efefed; --raised: #f8f8f7; --line: #d0d0cd; --line-strong: #aeafac;
+  --fg: #1d1e1f; --dim: #3c3e40; --mute: #525456;
+  --run: #2556c4; --ok: #126641; --bad: #b02b40; --info: #2854ab; --merged: #6944aa;
+  --paper: #f8f8f7; --ink: #171819;
+  /* Dithered glows stay faint on grey, so the artwork has no halo. */
+  --field-lo: #d3d3d0; --field-hi: #a9aaa7;
+  /* The phone stays a dark device around its dark captures. */
+  --device: #1c1d20; --device-screen: #050506;
+  --shadow-ink: #9b9c99;
+  --hard: 4px 4px 0 0 var(--shadow-ink);
+  --hard-sm: 2px 2px 0 0 var(--shadow-ink);
+  --pop: 0 30px 80px -32px rgb(0 0 0 / .32), 0 0 0 1px var(--line-strong);
 
   --r-card: 14px; --r-control: 10px; --r-kbd: 4px; --r-phone: 44px;
   --gutter: 24px;
@@ -44,7 +50,7 @@
   --radius-card: 14px; --radius-control: 10px; --radius-kbd: 4px; --radius-phone: 44px;
 }
 
-html { background: var(--bg); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+html { background: var(--bg); color-scheme: light; -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -61,6 +67,8 @@ a { color: inherit; text-decoration: none; }
 .container { width: 100%; max-width: calc(var(--container) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
 .container-wide { width: 100%; max-width: calc(var(--container-wide) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: var(--section-y); position: relative; }
+/* Two darker grey bands for contrast. Redefining --bg keeps frames and reveals in step. */
+#review, #mobile { --bg: var(--bg-alt); background: var(--bg); }
 
 .display { font-size: clamp(44px, 6.2vw, var(--display-max)); font-weight: 560; letter-spacing: -0.04em; line-height: 1; color: var(--fg); margin: 0; text-wrap: balance; }
 .h2 { font-size: clamp(34px, 4.2vw, var(--h2-max)); font-weight: 540; letter-spacing: -0.035em; line-height: 1.05; color: var(--fg); margin: 0; text-wrap: balance; }
@@ -94,8 +102,8 @@ a { color: inherit; text-decoration: none; }
 .btn svg { flex: none; }
 .btn-sm { height: 36px; padding: 0 14px; font-size: 14px; }
 .btn-primary { background: var(--fg); color: var(--bg); box-shadow: var(--hard); border: 0; }
-.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 #000, 5px 5px 0 1px var(--line-strong); }
-.btn-primary:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 #000, 0 0 0 0 var(--line-strong); transition-duration: .05s; }
+.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--shadow-ink); }
+.btn-primary:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--shadow-ink); transition-duration: .05s; }
 .btn-secondary { background: transparent; color: var(--fg); border: 1px solid var(--line-strong); }
 .btn-secondary:hover { background: var(--raised); border-color: var(--mute); }
 .btn-secondary:active { transform: translate(1px, 1px); }

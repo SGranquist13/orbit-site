@@ -3,7 +3,7 @@ import { Picture, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { asset } from "../lib/url";
 
-/** CSS iPhone: 44px outer radius, 10px #0b0b0d bezel, 1px line-strong outline, dynamic island. */
+/** CSS iPhone: 44px outer radius, 10px dark bezel, 1px line-strong outline, dynamic island. */
 interface Props {
   image?: ImageMetadata;
   video?: string;
@@ -34,11 +34,11 @@ const posterUrl = poster ? (await getImage({ src: poster, format: "webp", width:
 
 <style>
   .phone {
-    container-type: inline-size; width: 100%; padding: 10px; background: var(--panel);
+    container-type: inline-size; width: 100%; padding: 10px; background: var(--device);
     border-radius: var(--r-phone); box-shadow: var(--pop);
   }
   .screen {
-    position: relative; overflow: hidden; aspect-ratio: 1170 / 2532; background: var(--bg);
+    position: relative; overflow: hidden; aspect-ratio: 1170 / 2532; background: var(--device-screen);
     border-radius: calc(var(--r-phone) - 10px);
   }
   /* The captures have no status bar, so the screen content starts below the island. */

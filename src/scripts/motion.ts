@@ -121,7 +121,7 @@ if (!reduced) {
       .timeline({
         scrollTrigger: { trigger: el, start: "top 70%", end: "bottom 40%", scrub: 0.6 },
       })
-      .fromTo(words, { color: "#34343b" }, { color: "#ececef", ease: "none", stagger: 1, duration: 1 });
+      .fromTo(words, { color: cssVar("--line-strong") }, { color: cssVar("--fg"), ease: "none", stagger: 1, duration: 1 });
   });
 }
 
@@ -183,9 +183,9 @@ document.querySelectorAll<HTMLElement>("[data-why-row]").forEach((row) => {
   const after = row.querySelector(".why-after");
   const pxB = row.querySelector(".px-before");
   const pxA = row.querySelector(".px-after");
-  if (before) gsap.fromTo(before, { opacity: 1 }, { opacity: 0.55, ease: "none", scrollTrigger: st });
+  if (before) gsap.fromTo(before, { opacity: 1 }, { opacity: 0.9, ease: "none", scrollTrigger: st });
   if (pxB) gsap.fromTo(pxB, { backgroundColor: cssVar("--bad") }, { backgroundColor: cssVar("--line-strong"), ease: "none", scrollTrigger: st });
-  if (after) gsap.fromTo(after, { opacity: 0.25, x: 12 }, { opacity: 1, x: 0, ease: "none", scrollTrigger: st });
+  if (after) gsap.fromTo(after, { opacity: 0.8, x: 12 }, { opacity: 1, x: 0, ease: "none", scrollTrigger: st });
   if (pxA) gsap.fromTo(pxA, { backgroundColor: cssVar("--line-strong") }, { backgroundColor: cssVar("--ok"), ease: "none", scrollTrigger: st });
 });
 
@@ -222,7 +222,7 @@ if (!reduced) {
       trigger: step,
       start: "top 80%",
       once: true,
-      onEnter: () => gsap.to(num, { color: "#ececef", duration: 0.9, ease: "power3.out", delay: wide ? i * 0.18 : 0 }),
+      onEnter: () => gsap.to(num, { color: cssVar("--fg"), duration: 0.9, ease: "power3.out", delay: wide ? i * 0.18 : 0 }),
     });
   });
 }

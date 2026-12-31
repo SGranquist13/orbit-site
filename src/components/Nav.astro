@@ -1,66 +1,75 @@
 ---
-import Button from "./Button.astro";
 import GithubMark from "./GithubMark.astro";
-import { GITHUB_URL } from "../config";
+import Mark from "./Mark.astro";
+import { GITHUB_URL, DOWNLOAD_URL, RELEASES_URL, VERSION } from "../config";
 import { asset } from "../lib/url";
 
 const home = asset("");
 const onHome = Astro.url.pathname.replace(/\/$/, "") === home.replace(/\/$/, "");
+const at = (hash: string) => (onHome ? hash : `${home}${hash}`);
 const links = [
-  { href: onHome ? "#features" : `${home}#features`, label: "Product" },
-  { href: onHome ? "#review" : `${home}#review`, label: "Review" },
-  { href: onHome ? "#ide" : `${home}#ide`, label: "Editor" },
-  { href: onHome ? "#voice" : `${home}#voice`, label: "Voice" },
-  { href: asset("features/"), label: "Features" },
+  { href: at("#features"), label: "Product" },
+  { href: at("#review"), label: "Review" },
+  { href: at("#ide"), label: "Editor" },
+  { href: at("#voice"), label: "Voice" },
+  { href: asset("features/"), label: "Features", current: !onHome },
 ];
 ---
 
-<header data-nav class="nav">
-  <div class="container-wide bar">
-    <a href={onHome ? "#top" : home} class="brand" aria-label="Orbit home">
-      <svg class="mark" viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true">
-        <g transform="rotate(-23 16 16)">
-          <path d="M6 16a10 10 0 0 1 20 0c-4 1.9-16 1.9-20 0Zm1 4c4 1.2 14 1.2 18 0a10 10 0 0 1-18 0Z" />
-          <path d="M8 12C-5 14 0 20 16 20s21-6 8-8v1.5c8 1.7 6 4.9-8 4.9S0 15.2 8 13.5Z" />
-        </g>
-      </svg>
-      <span>orbit</span>
-    </a>
-    <nav class="links" aria-label="Primary" data-nav-links>
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      <span class="nav-ind" data-nav-ind aria-hidden="true"></span>
+<a class="bar" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
+  <span class="bar-tag">New</span>
+  <span class="bar-text">Orbit {VERSION}<span class="long">: Mission control, New chat and access choices</span></span>
+  <span class="bar-more">What’s new <span aria-hidden="true">→</span></span>
+</a>
+
+<header class="nav">
+  <div class="wrap inner">
+    <a href={onHome ? "#top" : home} class="brand" aria-label="Orbit home"><Mark size={26} /><span>orbit</span></a>
+    <nav class="links" aria-label="Primary">
+      {links.map((l) => <a href={l.href} aria-current={l.current ? "page" : undefined}>{l.label}</a>)}
     </nav>
-    <Button href={GITHUB_URL} variant="secondary" size="sm" aria-label="Orbit on GitHub">
-      <GithubMark size={15} />
-      <span>GitHub</span>
-    </Button>
+    <div class="actions">
+      <a class="btn btn-secondary gh" href={GITHUB_URL} target="_blank" rel="noopener noreferrer"><GithubMark size={15} />GitHub</a>
+      <a class="btn btn-primary" href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">Download</a>
+      <details class="menu" data-menu>
+        <summary aria-label="Menu"><span></span><span></span></summary>
+        <nav class="panel" aria-label="Menu">
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </details>
+    </div>
   </div>
-  <div class="dither-rule rule"></div>
 </header>
 
 <style>
-  .nav {
-    position: fixed; inset: 0 0 auto 0; z-index: 50; height: 64px;
-    transition: background-color .25s, backdrop-filter .25s;
-  }
-  .nav[data-scrolled] {
-    background: color-mix(in srgb, var(--bg) 80%, transparent);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  }
-  .rule { position: absolute; bottom: 0; left: 0; opacity: 0; transition: opacity .25s; }
-  .nav[data-scrolled] .rule { opacity: 1; }
-  .bar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; font-size: 20px; letter-spacing: -0.03em; }
-  .brand .mark { width: 28px; height: 28px; }
-  .links { position: relative; display: flex; gap: 32px; margin-left: auto; margin-right: 32px; }
-  .links a { font-size: 14px; font-weight: 450; color: var(--dim); transition: color .15s; }
-  .links a:hover, .links a[data-current] { color: var(--fg); }
-  /* One underline shared by all links; motion.ts moves it to the section in view. */
-  .nav-ind {
-    position: absolute; left: 0; bottom: -8px; width: 0; height: 1px; background: var(--fg); opacity: 0;
-    pointer-events: none; transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .25s;
-  }
-  @media (prefers-reduced-motion: reduce) { .nav-ind { transition: none; } }
-  @media (max-width: 767px) { .links { display: none; } }
-</style>
+  .bar { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; background: var(--raised); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--fg); white-space: nowrap; }
+  .bar-tag { font: 500 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em; border: 1px solid var(--line-strong); border-radius: 2px; padding: 4px 6px; }
+  .bar-more { color: var(--quiet); border-left: 1px solid var(--line-strong); padding-left: 12px; }
+  .bar:hover .bar-more { color: var(--fg); }
+  @media (max-width: 639px) { .long { display: none; } }
 
+  .nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px dotted var(--dot); }
+  .inner { display: flex; align-items: center; gap: 44px; height: 64px; padding-inline: var(--pad); box-sizing: border-box; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--fg); font-weight: 600; font-size: 20px; letter-spacing: -0.03em; }
+  .links { display: flex; gap: 8px; }
+  .links a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; font-size: 14px; color: var(--dim); }
+  .links a:hover, .links a[aria-current] { color: var(--fg); }
+  .links a[aria-current] { text-decoration: underline; text-underline-offset: 8px; }
+  .actions { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+  .actions .btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .menu { display: none; }
+
+  @media (max-width: 1023px) {
+    .inner { padding-inline: 12px; gap: 12px; }
+    .links, .gh { display: none !important; }
+    .actions .btn { min-height: 44px; }
+    .menu { display: block; }
+    .menu summary { display: grid; place-content: center; gap: 6px; width: 44px; height: 44px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: var(--r); cursor: pointer; list-style: none; }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu summary span { width: 16px; height: 1px; background: var(--fg); }
+    .panel { position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-block: 1px solid var(--line-strong); padding: 4px 20px 12px; max-height: calc(100svh - 120px); overflow: auto; }
+    .panel a { display: flex; align-items: center; min-height: 52px; border-top: 1px dotted var(--dot); color: var(--fg); font-size: 17px; }
+    .panel a:first-child { border-top: 0; }
+  }
+</style>

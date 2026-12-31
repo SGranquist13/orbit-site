@@ -16,69 +16,59 @@ import Footer from "../components/Footer.astro";
 import Marquee from "../components/Marquee.astro";
 import { GITHUB_URL, RELEASES_URL, DOWNLOAD_URL, VERSION } from "../config";
 import { asset } from "../lib/url";
-import { chapters, featureCount, areaCount, releasedIn } from "../data/features";
+import { chapters, featureCount } from "../data/features";
 import { story } from "../data/story";
 import { shot } from "../lib/shots";
 
-const workspace = shot("orbit-dark-workspace.png");
+const workspace = shot("orbit-workspace.png");
 const mobileWorkspace = shot("mobile-workspace.png");
 const mobileWorkspaces = shot("mobile-workspaces.png");
 const mobileInbox = shot("mobile-inbox.png");
 const mobileActivity = shot("mobile-activity.png");
 const mobileDiff = shot("mobile-diff.png");
 
-const statement =
-  "Agents are fast. Waiting on them isn't. Orbit runs every task in its own worktree and tells you the moment one needs you: a question, a failed check, a finished pull request.";
-const words = statement.split(" ");
-
 const features = story.map((f) => ({ ...f, img: shot(f.shot) }));
 const total = String(features.length).padStart(2, "0");
 
-const steps = [
-  { title: "Add a repo.", line: "Point Orbit at any git repository on your machine." },
-  { title: "Start workspaces.", line: "Each one is a branch, a worktree, and an agent. Run as many as you like." },
-  { title: "Review and ship.", line: "Answer from the inbox, open a PR from Ship, or do it all from your phone." },
-];
-
-// "Why Orbit": the usual way vs Orbit. Every Orbit claim maps to a built feature in src/data/features.ts.
+// "Why Orbit": the usual way vs Orbit. Every Orbit claim maps to a feature in src/data/features.ts.
 const why = [
-  { label: "RUNNING TEN", before: "Ten terminal tabs, and ten branches to keep in your head.", orbit: "Ten workspaces in one sidebar, each in its own worktree, with live status and diff stats." },
-  { label: "KNOWING WHEN", before: "You check every tab to find the one that's stuck.", orbit: "The inbox lists only what needs you, with a suggested reply one keystroke away." },
-  { label: "SHIPPING", before: "The agent stops at a diff. The PR, the CI and the merge are on you.", orbit: "Ship opens the PR, Fix CI chases red checks, and merge waits for green." },
-  { label: "STAYING CLEAN", before: "Branches drift, collide and pile up.", orbit: "Save points, auto-sync onto main, overlap warnings, and cleanup after merge." },
-  { label: "READING THE CODE", before: "The diff lands in a chat bubble, and you open another editor to read it.", orbit: "Watch the diff land in a real editor as the agent writes, with a timeline of every turn." },
-  { label: "GUARDRAILS", before: "“Please don't edit anything,” written in the prompt.", orbit: "Read-only roles, blocked at the tool layer." },
-  { label: "AWAY FROM THE DESK", before: "Work stalls the moment you walk away.", orbit: "Answer, steer or stop any agent from your phone, end-to-end encrypted. The iPhone app is in development." },
+  { label: "RUNNING TEN", before: "Ten terminal tabs, and ten branches to keep in your head.", orbit: "Ten chats in one sidebar, each in its own worktree, grouped by what needs you." },
+  { label: "KNOWING WHEN", before: "You check every tab to find the one that's stuck.", orbit: "The Inbox lists what needs you, with suggested replies." },
+  { label: "SHIPPING", before: "The agent stops at a diff. The PR, the CI and the merge are on you.", orbit: "Ship opens the PR, Fix checks chases red ones, and merge waits for green." },
+  { label: "TRUSTING THE DIFF", before: "“All tests pass,” says the chat.", orbit: "Orbit runs your check command itself before Ship. The Change record (Preview) shows what it ran and what is still open." },
+  { label: "STAYING CLEAN", before: "Branches drift, collide and pile up.", orbit: "Save points and cleanup after merge, plus auto-sync and overlap warnings (Preview)." },
+  { label: "GUARDRAILS", before: "“Please don't edit anything,” written in the prompt.", orbit: "Read-only roles, enforced by the agent's sandbox and tool allowlist." },
   { label: "YOUR STACK", before: "Another app, with its own account, its own model and its own bill.", orbit: "Your own Claude Code and Codex, on your machine and your accounts." },
 ];
 
 // FAQ: only answers we can stand behind today.
 const faq = [
-  { q: "Does my code leave my machine?", a: "Orbit itself doesn't upload it anywhere. Your agents talk to their own providers exactly as they do in a terminal, and pull requests go to GitHub through your own gh sign-in." },
+  { q: "What do I need to run it?", a: "Windows 10 or 11, git, and Claude Code, Codex or both, already signed in. The GitHub features also need the GitHub CLI, signed in." },
+  { q: "Why does Windows warn me about the installer?", a: "The installer is not code-signed, so Windows may show an “unknown publisher” warning. Download it from the Orbit releases page on GitHub, or build it from source." },
+  { q: "Does my code leave my machine?", a: "Orbit itself doesn't upload it anywhere. Your agents and Orbit's small model tasks talk to the providers you set up, and pull requests go to GitHub through your own gh sign-in. Integrations and remote targets you turn on send what they need to." },
   { q: "Do I need a new subscription?", a: "No. Orbit runs the Claude Code and Codex CLIs you already have, on your existing accounts." },
-  { q: "Do I still need VS Code?", a: "Orbit has an editor, terminal, project search and diffs built in, with VS Code keybindings, so you can read and change what the agent wrote without leaving. There is also Open in Code. Keep your own editor for anything else." },
-  { q: "What are teammates?", a: "Named agents with a role, a memory and a thread. You hand them tasks, they open workspaces and draft pull requests, and they report back. For a bigger request, Chief splits it into parts for the others." },
-  { q: "Which agents does it support?", a: "Claude Code and Codex, side by side. Background tasks like inbox suggestions can also run on a local model through Ollama or any OpenAI-compatible server." },
-  { q: "How does the phone connect?", a: "Scan a QR code in Orbit's settings. After the pairing handshake every message is end-to-end encrypted, over your local network." },
-  { q: "What platforms does it run on?", a: `Orbit ${VERSION} is built and tested on Windows, with an installer on GitHub. Orbit Mobile for iPhone is still in development and not released yet.` },
-  { q: "When can I use it?", a: "Now. Orbit is open source under the MIT license. Download the Windows installer from the latest release, or build it from source." },
+  { q: "Does a passing run mean the change is right?", a: "No. Orbit shows what it planned, ran and reviewed, and what it has no record of. Read the diff before you merge it." },
+  { q: "What is Preview?", a: "Built and usable, but still being validated. Available features have been verified end to end in the real app." },
+  { q: "Which agents does it support?", a: "Claude Code and Codex, side by side. Small background tasks can also run on a local model through Ollama or any OpenAI-compatible server (Preview)." },
+  { q: "Is there a phone app?", a: "An iPhone companion is built but not publicly released yet. The desktop side is in Preview." },
+  { q: "What platforms does it run on?", a: "Windows 10 and 11. macOS and Linux aren't supported yet." },
 ];
 
-
-const reviewFacts = [
-  { label: "YOUR AGENTS' WORK", line: "Review a workspace before it becomes a pull request. Comment on any line, even a deleted one, and the agent gets every note as one message." },
-  { label: "GITHUB PULL REQUESTS", line: "Comment on either side, suggest changes, reply, resolve and approve. Your pending review is saved on GitHub as you write it." },
-  { label: "CAREFUL DIFFS", line: "Unified or split, whitespace hidden, only what changed since your last review, and images side by side." },
+// What Orbit puts in front of you before a merge.
+const mergeFacts = [
+  { label: "PLAN APPROVAL · PREVIEW", line: "Agent Toolbox changes nothing until you have read the plan and chosen Implement plan." },
+  { label: "TESTS ORBIT RUNS", line: "Your check command runs before Ship: off, warn or block. It is Orbit running it, not the agent reporting it." },
+  { label: "APPROVALS", line: "Risky actions an agent forwards wait for your allow or deny, by the rules you set." },
 ];
-const reviewCaptures = [
-  { name: "review-local", title: "A workspace, before it ships", alt: "Orbit's Review view on a local workspace: a pending comment on a removed line, ready to send to the agent." },
-  { name: "review-pr", title: "A pull request, in Orbit", alt: "Orbit's Review view on a GitHub pull request, with its files and inline review comments." },
-  { name: "review-image", title: "Images, side by side", alt: "An image diff in the Review view: the old and new logo side by side, scaled up with their sizes." },
+const mergeCaptures = [
+  { name: "toolbox-ready", title: "Tested and reviewed · Preview", alt: "An Agent Toolbox run that is ready: tests passed, four reviewers, two minor findings still open." },
+  { name: "review-pr", title: "Review in one queue · Preview", alt: "The Review view on a GitHub pull request, with its files and comment threads." },
+  { name: "review-image", title: "Images, side by side · Preview", alt: "An image comparison in the Review view, old logo beside new." },
 ];
 
-const ideShot = shot("orbit-dark-code-terminal.png");
+const ideShot = shot("orbit-code-terminal.png");
 const ideFacts = [
-  { label: "WATCH MODE", line: "The editor follows the agent from file to file and flashes every edit as it lands." },
+  { label: "WATCH MODE", line: "The editor follows the agent from file to file and marks every edit." },
   { label: "TERMINAL", line: "Real shells in tabs, opened in the workspace's worktree." },
   { label: "SEARCH AND DIFFS", line: "Project search, a git gutter, and a diff for every agent turn." },
 ];
@@ -105,16 +95,10 @@ const chapterMedia = chapters.map((c) => {
     cropW: w,
   };
 });
-const areas = chapters.length; // grid cells, including areas made only of coming-soon features
+const areas = chapters.length;
 // The "See every feature" cell fills whatever the last row of the grid leaves empty.
 const ctaSpan = (cols: number) => cols - (areas % cols) || cols;
-const apps = 2;
 void PHONE;
-const stats = [
-  { n: featureCount, label: "FEATURES" },
-  { n: areaCount, label: "AREAS" },
-  { n: apps, label: "APPS (DESKTOP + IPHONE)" },
-];
 const keyLabel = (k: string[]) => k.join(" ");
 ---
 
@@ -124,13 +108,13 @@ const keyLabel = (k: string[]) => k.join(" ");
     <!-- HERO -->
     <section id="hero" class="hero">
       <div class="container hero-copy">
-        <a href="#review" class="hero-news" data-hero-in><Eyebrow>ORBIT {VERSION} · NEW: REVIEW IN ONE PLACE →</Eyebrow></a>
+        <a href="#review" class="hero-news" data-hero-in><Eyebrow>ORBIT {VERSION} · KNOW WHAT YOU'RE MERGING →</Eyebrow></a>
         <h1 class="display h1">
           <span data-hero-in class="line">Run a fleet of coding agents.</span>
-          <span data-hero-in class="line mute">Ship from anywhere.</span>
+          <span data-hero-in class="line mute">Check it before you merge.</span>
         </h1>
         <p class="lead" data-hero-in>
-          Orbit is a desktop IDE for Claude Code and Codex, with a real editor and terminal built in. Every task gets its own worktree, branch, and agent, so ten things can move at once without stepping on each other.
+          Orbit is a Windows app for Claude Code and Codex. Every task gets its own worktree, branch and agent, and you see what was run and reviewed before you merge it.
         </p>
         <div class="ctas" data-hero-in>
           <Button href={GITHUB_URL}>
@@ -157,10 +141,9 @@ const keyLabel = (k: string[]) => k.join(" ");
           <div class="window-stage">
             <WindowFrame
               data-hero-window
-              video="orbit-tour-dark"
-              posterSrc="media/orbit-tour-dark-poster.jpg"
-              preload="metadata"
-              alt="Orbit workspace: a Claude Code agent fixing a crash in its own worktree, with the fleet listed in the sidebar."
+              image={workspace}
+              eager
+              alt="Orbit: a Claude Code chat fixing a crash in its own worktree, with other chats in the sidebar."
             />
             <div class="hero-phone">
               <div data-hero-phone>
@@ -189,7 +172,7 @@ const keyLabel = (k: string[]) => k.join(" ");
                     <button type="button" class="item-head" data-feat-head>
                       <span class="idx">{String(i + 1).padStart(2, "0")}</span>
                       <span class="title">{f.title}</span>
-                      {f.tag && <span class="tag" data-soon={f.tag === "Coming soon" ? "" : undefined}>{f.tag}</span>}
+                      {f.tag && <span class="tag">{f.tag}</span>}
                     </button>
                     <div class="item-body">
                       <div class="item-inner">
@@ -222,22 +205,22 @@ const keyLabel = (k: string[]) => k.join(" ");
       </div>
     </section>
 
-    <!-- REVIEW: Preview in 0.4.0 -->
+    <!-- BEFORE YOU MERGE -->
     <section id="review" class="section review">
       <div class="container mobile-head">
-        <Eyebrow>REVIEW · PREVIEW</Eyebrow>
-        <h2 class="h2">Review every change. <span class="mute">Before it ships.</span></h2>
+        <Eyebrow>BEFORE YOU MERGE</Eyebrow>
+        <h2 class="h2">Know what you're merging. <span class="mute">And what nobody checked.</span></h2>
         <p class="lead">
-          One queue for what your agents changed and the pull requests waiting on you. Read each change file by file, comment on any line, then send it back to the agent or submit it to GitHub, without opening a browser.
+          The Change record (Preview) puts the approved plan, what Orbit tested and reviewed, approval requests and what is still open on one card. Save it, or copy it into the pull request.
         </p>
       </div>
       <div class="container-wide ide-window">
         <DitherReveal cell={4}>
-          <WindowFrame video="review-trim" posterSrc="media/review-poster.jpg" alt="Orbit's Review view: a pull request with review threads, a suggested change added on lines 16 to 19, and the review submitted as Approve." />
+          <WindowFrame image={shot("orbit-record.png")} alt="The Change record dialog over a chat: plan approved, tests run by Orbit passed, reviewed by a different agent, approval requests, and one item still open." />
         </DitherReveal>
         <ul class="facts">
           {
-            reviewFacts.map((f) => (
+            mergeFacts.map((f) => (
               <li class="fact">
                 <div class="dither-rule"></div>
                 <Eyebrow class="fact-label">{f.label}</Eyebrow>
@@ -247,16 +230,14 @@ const keyLabel = (k: string[]) => k.join(" ");
           }
         </ul>
         <div class="review-captures">
-          {reviewCaptures.map((c) => (
+          {mergeCaptures.map((c) => (
             <figure class="review-capture">
-              <WindowFrame image={shot(`orbit-dark-${c.name}.png`)} alt={c.alt} />
+              <WindowFrame image={shot(`orbit-${c.name}.png`)} alt={c.alt} />
               <figcaption><Eyebrow>{c.title}</Eyebrow></figcaption>
             </figure>
           ))}
         </div>
-        <p class="lead review-keys">
-          <kbd class="kbd">Alt 6</kbd> opens it. <kbd class="kbd">[</kbd> <kbd class="kbd">]</kbd> move between files, <kbd class="kbd">V</kbd> marks one viewed, <kbd class="kbd">O</kbd> opens it in the Code view at the line you're reading.
-        </p>
+        <p class="lead review-keys">None of this proves a change is correct. It tells you what was looked at, so you know where to look.</p>
         <div class="ctas"><Button href={DOWNLOAD_URL} variant="secondary">Get Orbit {VERSION}</Button></div>
       </div>
     </section>
@@ -265,14 +246,14 @@ const keyLabel = (k: string[]) => k.join(" ");
     <section id="ide" class="section ide">
       <div class="container mobile-head">
         <Eyebrow>CODE VIEW</Eyebrow>
-        <h2 class="h2">A full IDE, built in. <span class="mute">Terminal included.</span></h2>
+        <h2 class="h2">An editor, built in. <span class="mute">Terminal included.</span></h2>
         <p class="lead">
-          Open any repo or worktree in an editor with VS Code keybindings, a file explorer, project search and integrated terminals. Watch the agent edit in real time, then take over without switching apps.
+          Open any repo or worktree in an editor with VS Code keybindings, a file explorer, project search and integrated terminals. Watch the agent edit, then take over without switching apps.
         </p>
       </div>
       <div class="container-wide ide-window">
         <DitherReveal cell={4}>
-          <WindowFrame video="ide-trim" poster={ideShot} alt="Orbit's Code view: file explorer, an editor with the agent's changes marked in the gutter, a terminal panel, and the agent's activity timeline." />
+          <WindowFrame image={ideShot} alt="Orbit's Code view: file explorer, an editor with the agent's changes marked in the gutter, and a terminal panel." />
         </DitherReveal>
         <ul class="facts">
           {
@@ -296,7 +277,7 @@ const keyLabel = (k: string[]) => k.join(" ");
         <p class="lead">Dictate a prompt or go hands-free. Whisper recognises your speech and Kokoro reads replies aloud, all on your own computer.</p>
       </div>
       <div class="container ide-window">
-        <WindowFrame video="voice-trim" posterSrc="media/voice-poster.jpg" alt="Orbit in hands-free mode: a spoken prompt is heard, transcribed and sent, then the agent's reply is read aloud." />
+        <WindowFrame image={shot("orbit-settings-voice.png")} alt="Voice settings with speech recognition models and microphone controls." />
       </div>
       <div class="container">
         <ul class="facts">
@@ -320,12 +301,10 @@ const keyLabel = (k: string[]) => k.join(" ");
         <div class="voice-captures">
           {[
             { name: "voice-setup", title: "Set up voice", alt: "Set up voice dialog offering speech recognition and natural voice downloads." },
-            { name: "settings-voice", title: "Voice settings", alt: "Voice settings with local speech recognition models and microphone controls." },
-            { name: "settings-voice-handsfree", title: "Hands-free and read-aloud settings", alt: "Hands-free interruption, pause and noise settings, with Kokoro read-aloud controls." },
-            { name: "settings-voice-tidy", title: "Voice tidy-up", alt: "Settings Models with the optional Voice tidy-up model selector set to Off." },
+            { name: "folders", title: "Hands-free, from the prompt box", alt: "The prompt box menu with Hands-free among its actions." },
           ].map(c => (
             <figure class="voice-capture">
-              <WindowFrame image={shot(`orbit-dark-${c.name}.png`)} alt={c.alt} />
+              <WindowFrame image={shot(`orbit-${c.name}.png`)} alt={c.alt} />
               <figcaption><Eyebrow>{c.title}</Eyebrow></figcaption>
             </figure>
           ))}
@@ -361,10 +340,10 @@ const keyLabel = (k: string[]) => k.join(" ");
     <!-- MOBILE -->
     <section id="mobile" class="section mobile">
       <div class="container mobile-head">
-        <Eyebrow>ORBIT MOBILE</Eyebrow>
+        <Eyebrow>ORBIT MOBILE · PREVIEW</Eyebrow>
         <h2 class="h2">Leave the desk. <span class="mute">Keep the fleet moving.</span></h2>
         <p class="lead">
-          Pair your iPhone by scanning a QR code in Orbit. Read transcripts, review diffs, answer questions, and stop a runaway turn, over your local network.
+          An iPhone companion that pairs by QR code: read transcripts and diffs, answer questions and stop a turn over your local network. The app isn't publicly released yet.
         </p>
       </div>
       <div class="container-wide">
@@ -394,13 +373,13 @@ const keyLabel = (k: string[]) => k.join(" ");
     <section id="areas" class="section areas">
       <div class="container">
         <Eyebrow>EVERYTHING IN ORBIT</Eyebrow>
-        <h2 class="h2 sec-h2">{featureCount} features, already built.<br /> <span class="mute">Here's where they live.</span></h2>
+        <h2 class="h2 sec-h2">{featureCount} features, by area.<br /> <span class="mute">Preview ones are marked.</span></h2>
         <ol class="area-grid">
           {
             chapters.map((c, i) => (
               <li>
                 <a class="area" href={asset(`features/#ch-${c.id}`)}>
-                  <span class="area-top"><span class="area-n">{String(i + 1).padStart(2, "0")}</span><span class="area-count">{releasedIn(c) > 0 ? releasedIn(c) : "Soon"}</span></span>
+                  <span class="area-top"><span class="area-n">{String(i + 1).padStart(2, "0")}</span><span class="area-count">{c.features.length}</span></span>
                   <span class="area-title">{c.title}</span>
                   <span class="area-lead">{c.lead}</span>
                 </a>
@@ -410,7 +389,7 @@ const keyLabel = (k: string[]) => k.join(" ");
           <li class="area-cta-cell" style={`--span-2: ${ctaSpan(2)}; --span-4: ${ctaSpan(4)}`}>
             <a class="area area-cta" href={asset("features/")}>
               <span class="area-title">See every feature <span aria-hidden="true">→</span></span>
-              <span class="area-lead">All {featureCount}, with screenshots and shortcuts.</span>
+              <span class="area-lead">All {featureCount}, with statuses, screenshots and shortcuts.</span>
             </a>
           </li>
         </ol>
@@ -423,7 +402,7 @@ const keyLabel = (k: string[]) => k.join(" ");
         <div class="faq-intro">
           <Eyebrow>YOUR MACHINE, YOUR ACCOUNTS</Eyebrow>
           <h2 class="h2 sec-h2">Nothing in between.</h2>
-          <p class="lead">Orbit drives the Claude Code and Codex you already use. Worktrees live on your disk, state lives in your home folder, and your phone talks to your desktop directly.</p>
+          <p class="lead">Orbit drives the Claude Code and Codex you already use. Worktrees live on your disk and state lives in your home folder.</p>
         </div>
         <div class="faq-list">
           {
@@ -455,7 +434,7 @@ const keyLabel = (k: string[]) => k.join(" ");
           </div>
         </div>
         <h2 class="h2">Run your next ten tasks in parallel.</h2>
-        <p class="lead">Orbit is open source under the MIT license. Download the Windows installer, or build it from source. Orbit Mobile is still in development.</p>
+        <p class="lead">Orbit is open source under the MIT license. Download the Windows installer, or build it from source. The installer is not code-signed, so Windows may show an “unknown publisher” warning.</p>
         <div class="ctas">
           <Button href={GITHUB_URL}><GithubMark size={18} />View on GitHub</Button>
           <Button href={DOWNLOAD_URL} variant="secondary"><svg width="12" height="13" viewBox="0 0 12 13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 1v8M2.5 5.5 6 9l3.5-3.5M1 12h10"></path></svg>Download for Windows</Button>

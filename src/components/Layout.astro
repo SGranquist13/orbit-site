@@ -8,7 +8,7 @@ interface Props {
 }
 const {
   title = "Orbit — Run a fleet of coding agents",
-  description = "Orbit 0.4.0 is a desktop IDE for Claude Code and Codex with an editor, terminal and a worktree per task. Review your agents' work and your team's pull requests in one place, now in Preview.",
+  description = "Orbit is a Windows app that runs Claude Code and Codex in parallel git worktrees. Read the plan, see what Orbit tested and reviewed, then merge.",
 } = Astro.props;
 const canonical = Astro.site ? new URL(asset(""), Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL(asset("og.png"), Astro.site).href : asset("og.png");

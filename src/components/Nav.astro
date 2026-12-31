@@ -11,7 +11,7 @@ const onHome = Astro.url.pathname.replace(/\/$/, "") === home.replace(/\/$/, "")
 const links = [
   { href: onHome ? "#features" : `${home}#features`, label: "Product" },
   { href: onHome ? "#review" : `${home}#review`, label: "Review" },
-  { href: onHome ? "#ide" : `${home}#ide`, label: "IDE" },
+  { href: onHome ? "#ide" : `${home}#ide`, label: "Editor" },
   { href: onHome ? "#voice" : `${home}#voice`, label: "Voice" },
   { href: onHome ? "#mobile" : `${home}#mobile`, label: "Mobile" },
   { href: asset("features/"), label: "Features" },

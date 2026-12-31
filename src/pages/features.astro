@@ -16,46 +16,15 @@ import Footer from "../components/Footer.astro";
 import Marquee from "../components/Marquee.astro";
 import { GITHUB_URL, VERSION } from "../config";
 import { asset } from "../lib/url";
-import { chapters, featureCount, areaCount, releasedIn, soonCount, previewCount } from "../data/features";
-import { story } from "../data/story";
+import { chapters, featureCount, areaCount, previewCount } from "../data/features";
 import { shot } from "../lib/shots";
 
-const workspace = shot("orbit-dark-workspace.png");
+const workspace = shot("orbit-workspace.png");
 const mobileWorkspace = shot("mobile-workspace.png");
 const mobileWorkspaces = shot("mobile-workspaces.png");
 const mobileInbox = shot("mobile-inbox.png");
 const mobileActivity = shot("mobile-activity.png");
 const mobileDiff = shot("mobile-diff.png");
-
-const statement =
-  "Agents are fast. Waiting on them isn't. Orbit runs every task in its own worktree and tells you the moment one needs you: a question, a failed check, a finished pull request.";
-const words = statement.split(" ");
-
-const features = story.map((f) => ({ ...f, img: shot(f.shot) }));
-const total = String(features.length).padStart(2, "0");
-
-const steps = [
-  { title: "Add a repo.", line: "Point Orbit at any git repository on your machine." },
-  { title: "Start workspaces.", line: "Each one is a branch, a worktree, and an agent. Run as many as you like." },
-  { title: "Review and ship.", line: "Answer from the inbox, open a PR from Ship, or do it all from your phone." },
-];
-
-// "Why Orbit": the usual way vs Orbit. Every Orbit claim maps to a built feature in src/data/features.ts.
-const why = [
-  { label: "RUNNING TEN", before: "Ten terminal tabs, and ten branches to keep in your head.", orbit: "Ten workspaces in one sidebar, each in its own worktree, with live status and diff stats." },
-  { label: "KNOWING WHEN", before: "You check every tab to find the one that's stuck.", orbit: "The inbox lists only what needs you, with a suggested reply one keystroke away." },
-  { label: "SHIPPING", before: "The agent stops at a diff. The PR, the CI and the merge are on you.", orbit: "Ship opens the PR, Fix CI chases red checks, and merge waits for green." },
-  { label: "STAYING CLEAN", before: "Branches drift, collide and pile up.", orbit: "Save points, auto-sync onto main, overlap warnings, and cleanup after merge." },
-  { label: "GUARDRAILS", before: "“Please don't edit anything,” written in the prompt.", orbit: "Read-only roles, blocked at the tool layer." },
-  { label: "AWAY FROM THE DESK", before: "Work stalls the moment you walk away.", orbit: "Answer, steer or stop any agent from your phone, end-to-end encrypted." },
-  { label: "YOUR STACK", before: "Another app, with its own account, its own model and its own bill.", orbit: "Your own Claude Code and Codex, on your machine and your accounts." },
-];
-
-const facts = [
-  { label: "ENCRYPTED", line: "End-to-end encrypted after the pairing handshake." },
-  { label: "LIVE", line: "Transcripts stream as the agent works." },
-  { label: "IN CONTROL", line: "Send a message or stop a turn from your phone." },
-];
 
 // "Everything in Orbit": crop geometry. The box aspect follows the crop; the image is scaled to fill it.
 const SRC = { w: 2560, h: 1600 };
@@ -73,25 +42,23 @@ const chapterMedia = chapters.map((c) => {
     cropW: w,
   };
 });
-const areas = areaCount;
-const apps = 2;
 void PHONE;
 const stats = [
   { n: featureCount, label: "FEATURES" },
-  { n: areas, label: "AREAS" },
-  { n: apps, label: "APPS (DESKTOP + IPHONE)" },
+  { n: areaCount, label: "AREAS" },
+  { n: previewCount, label: "STILL IN PREVIEW" },
 ];
 const keyLabel = (k: string[]) => k.join(" ");
 ---
 
-<Layout title="Every feature — Orbit" description={`Every feature in Orbit ${VERSION} and Orbit Mobile: the built-in IDE, agents, review, shipping and routines, with Preview and Coming soon features marked.`}>
+<Layout title="Every feature — Orbit" description={`Every feature in Orbit ${VERSION} and Orbit Mobile: plan approval, Agent Toolbox, Mission control, the Inbox, review and shipping, with Preview features marked.`}>
   <Nav />
   <main id="top">
     <!-- EVERYTHING IN ORBIT -->
     <section id="everything" class="section everything" data-everything>
       <div class="container">
         <Eyebrow>EVERYTHING IN ORBIT</Eyebrow>
-        <h1 class="h2 sec-h2">Every feature, already built.<br /> <span class="mute">Here's the whole list.</span></h1>
+        <h1 class="h2 sec-h2">What Orbit does.<br /> <span class="mute">With what is still in Preview marked.</span></h1>
         <dl class="stats" data-stats>
           {
             stats.map((s) => (
@@ -127,8 +94,7 @@ const keyLabel = (k: string[]) => k.join(" ");
                     <li>
                       <a class="index-row" href={`#ch-${c.id}`} data-index={c.id} data-active={i === 0 ? "" : undefined}>
                         <span class="index-title">{c.title}</span>
-                        {releasedIn(c) === 0 && <span class="index-count">Soon</span>}
-                      </a>
+                        </a>
                     </li>
                   ))
                 }
@@ -175,7 +141,7 @@ const keyLabel = (k: string[]) => k.join(" ");
                         <div class="dither-rule"></div>
                         <div class="feat-title">
                           <h4>{f.title}</h4>
-                          {f.tag && <span class="tag" data-soon={f.tag === "Coming soon" ? "" : undefined}>{f.tag}</span>}
+                          {f.tag && <span class="tag">{f.tag}</span>}
                         </div>
                         <p>{f.body}</p>
                         {f.keys && (
@@ -213,7 +179,7 @@ const keyLabel = (k: string[]) => k.join(" ");
           </div>
         </div>
         <h2 class="h2">Run your next ten tasks in parallel.</h2>
-        <p class="lead">Orbit is open source under the MIT license. Download the Windows installer, or build it from source. Orbit Mobile is still in development.</p>
+        <p class="lead">Orbit is open source under the MIT license. Download the Windows installer, or build it from source. The installer is not code-signed, so Windows may show an “unknown publisher” warning. Orbit Mobile is still in development.</p>
         <div class="ctas">
           <Button href={GITHUB_URL}><GithubMark size={18} />View on GitHub</Button>
           <Button href={asset("")} variant="secondary">Back to the overview</Button>

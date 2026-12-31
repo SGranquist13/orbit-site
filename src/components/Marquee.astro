@@ -2,7 +2,7 @@
 import { chapters } from "../data/features";
 
 // Deterministic shuffle (mulberry32) so the build is stable.
-const titles = chapters.flatMap((c) => c.features.map((f) => f.title));
+const titles = chapters.flatMap((c) => c.features.filter((f) => !f.tag).map((f) => f.title));
 let seed = 0x0b17;
 const rand = () => {
   seed = (seed + 0x6d2b79f5) | 0;

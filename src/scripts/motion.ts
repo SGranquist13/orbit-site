@@ -44,12 +44,11 @@ if (!reduced) {
   gsap.ticker.add((t) => l.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 
-  /* 2. Hero load: eyebrow, H1 lines, lead, CTAs. */
-  gsap.fromTo(
-    gsap.utils.toArray<HTMLElement>("[data-hero-in]"),
-    { opacity: 0, y: 16 },
-    { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 },
-  );
+  /* 2. Hero load: eyebrow, H1 lines, lead, CTAs. Only the home page has them. */
+  const heroIn = gsap.utils.toArray<HTMLElement>("[data-hero-in]");
+  if (heroIn.length) {
+    gsap.fromTo(heroIn, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 });
+  }
 
   /* 3. Product window settles flat as it reaches the viewport centre. */
   const win = document.querySelector<HTMLElement>("[data-hero-window]");

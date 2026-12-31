@@ -1,0 +1,95 @@
+---
+/** One picture of the app, cut by scripts/build-home-shots.py. With `demo`, it also carries what
+    scripts/demos.ts needs: the later frames and where the pointer goes. Without JavaScript it is
+    just the first frame. */
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import shots from "../data/home-shots.json";
+import boxes from "../data/home-boxes.json";
+
+interface Props { name: keyof typeof shots; alt: string; sizes: string; demo?: boolean; eager?: boolean }
+const { name, alt, sizes, demo = false, eager = false } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/home/*.png", { eager: true });
+const spec = shots[name] as { frames: string[]; m?: number[]; s?: number[] };
+const file = (i: number, v: string) => files[`../assets/home/${name}-${i}${v === "d" ? "" : `-${v}`}.png`].default;
+const variants = (["s", "m", "d"] as const).filter((v) => v === "d" || spec[v]);
+const media = { s: "(max-width: 639px)", m: "(max-width: 1023px)", d: undefined };
+const set = async (i: number, v: string, format: "avif" | "webp") => {
+  const src = file(i, v);
+  const widths = [480, 720, 960, 1280, 1680].filter((w) => w < src.width).concat(src.width);
+  return getImage({ src, widths, format, quality: format === "avif" ? 60 : 82 });
+};
+
+const sources = [];
+for (const v of variants)
+  for (const format of ["avif", "webp"] as const) sources.push({ media: media[v], type: `image/${format}`, srcset: (await set(0, v, format)).srcSet.attribute });
+const still = await set(0, "d", "webp");
+const ratio = (v: string) => `${file(0, v).width}/${file(0, v).height}`;
+const style = variants.map((v) => `--ar${v === "d" ? "" : `-${v}`}:${ratio(v)}`).join(";");
+
+// Named points on a control, as [name, box, x, y] with x and y as fractions of the box.
+const points: Record<string, [string, keyof typeof boxes, number, number][]> = {
+  hero: [["input", "hero-input", 0.36, 0.5], ["send", "hero-send", 0.5, 0.5]],
+  toolbox: [["go", "toolbox-go", 0.62, 0.55]],
+  approval: [["allow", "approval-allow", 0.55, 0.55]],
+  record: [["plan", "record-Plan", 0.5, 0.6], ["tested", "record-Tested", 0.6, 0.6], ["reviewed", "record-Reviewed", 0.8, 0.6], ["decisions", "record-Decisions", 0.8, 0.6], ["copy", "record-copy", 0.82, 0.55]],
+};
+
+let data: string | undefined;
+if (demo) {
+  const out: Record<string, { frames: { src: string; srcset: string }[]; points: Record<string, number[]> } | null> = {};
+  for (const v of variants) {
+    const [cx, cy, cw, ch] = (boxes as unknown as Record<string, number[]>)[`${name}-${v}`];
+    const at = Object.fromEntries(points[name].map(([key, box, fx, fy]) => {
+      const b = boxes[box] as { x: number; y: number; width: number; height: number };
+      return [key, [+((b.x + b.width * fx - cx) / cw).toFixed(4), +((b.y + b.height * fy - cy) / ch).toFixed(4)]];
+    }));
+    // A crop too tight to hold every control the pointer visits stays a still.
+    if (Object.values(at).some((xy) => xy.some((n) => n < 0 || n > 1))) { out[v] = null; continue; }
+    const frames = [];
+    for (let i = 1; i < spec.frames.length; i++) {
+      const img = await set(i, v, "webp");
+      frames.push({ src: img.src, srcset: img.srcSet.attribute });
+    }
+    out[v] = { frames, points: at };
+  }
+  data = JSON.stringify(out);
+}
+---
+
+<div class="media" style={style} data-demo={demo ? name : undefined} data-demo-set={data} data-sizes={demo ? sizes : undefined}>
+  <picture>
+    {sources.map((s) => <source media={s.media} type={s.type} srcset={s.srcset} sizes={sizes} />)}
+    <img src={still.src} alt={alt} width={file(0, "d").width} height={file(0, "d").height} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding="async" />
+  </picture>
+</div>
+
+<style is:global>
+  .media { position: relative; aspect-ratio: var(--ar); overflow: hidden; }
+  .media picture { display: contents; }
+  .media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+  @media (max-width: 1023px) { .media { aspect-ratio: var(--ar-m, var(--ar)); } }
+  @media (max-width: 639px) { .media { aspect-ratio: var(--ar-s, var(--ar-m, var(--ar))); } }
+
+  /* The demo layer: later frames fade over the first, then the pointer and its click ring. */
+  .media .frame { position: absolute; inset: 0; opacity: 0; transition: opacity .16s linear; }
+  .media .frame.on { opacity: 1; }
+  .demo-pointer, .demo-ring { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
+  .demo-pointer { width: 22px; height: 26px; margin: -2px 0 0 -2px; transform-origin: 2px 2px; opacity: 0; transition: opacity .2s; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .55)); }
+  .demo-pointer.on { opacity: 1; }
+  .demo-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid var(--fg); border-radius: 50%; opacity: 0; }
+  @media (min-width: 1550px) { .demo-pointer { width: 27px; height: 32px; } .demo-ring { width: 42px; height: 42px; margin: -21px 0 0 -21px; } }
+
+  .demo-toggle {
+    grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 7px; height: 28px; margin-right: -6px; padding: 0 8px;
+    background: transparent; border: 1px solid var(--line); border-radius: 2px; color: var(--quiet); cursor: pointer;
+    font: 500 10.5px/1 var(--font-mono); white-space: nowrap; position: relative; z-index: 6;
+  }
+  .demo-toggle[hidden] { display: none; }
+  .demo-toggle:hover { color: var(--fg); border-color: var(--line-strong); }
+  .demo-toggle svg { width: 8px; height: 9px; fill: currentColor; }
+  /* A 44px target without a taller bar. */
+  .demo-toggle::after { content: ""; position: absolute; inset: -9px -6px; }
+  @media (max-width: 639px) { .demo-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .demo-toggle { width: 32px; justify-content: center; padding: 0; } }
+</style>

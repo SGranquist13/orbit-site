@@ -34,7 +34,7 @@ Launch links live in `src/config.ts`. Download links open the latest release pag
 
 Production videos and share artwork are in `public/`; source images used by Astro are in `src/assets/`. Social post assets are in `social/`.
 
-Desktop stills come from `scripts/capture-app.mjs`, run against Orbit's UI mock on :1556. The older capture helpers in `scripts/` expect separately running local Orbit desktop (:1420) and mobile web (:8099) apps. `scripts/demo-orbit.mjs` provides simulated demo data. Raw captures and local QA output under `media/` are intentionally excluded from Git.
+The features page stills come from `scripts/capture-app.mjs`, run against Orbit's UI mock on :1556. The home page's windows and pointer demos come from `scripts/capture-home.mjs`, then `scripts/build-home-shots.py` (needs Pillow), with the crops in `src/data/home-shots.json`. The older capture helpers in `scripts/` expect separately running local Orbit desktop (:1420) and mobile web (:8099) apps. `scripts/demo-orbit.mjs` provides simulated demo data. Raw captures and local QA output under `media/` are intentionally excluded from Git.
 
 
 Custom domain: enterorbit.dev is connected to GitHub Pages with HTTPS enforced. Both the apex and www names are covered by the certificate.

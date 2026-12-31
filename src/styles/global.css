@@ -8,7 +8,6 @@
   --line: #27272b; --line-strong: #45454b; --dot: #3b3b41;
   --fg: #ededee; --dim: #cfcfd2; --quiet: #a0a0a7;
   --run: #8fb8ff; --ok: #60d9a0; --bad: #ff8793;
-  --paper: #ededee; --ink: #19191b; --ink-quiet: #4c4c53;
   --core: #000000;
   /* The app window's own background, so a frame and its screenshot read as one surface. */
   --app: #161719;
@@ -16,10 +15,16 @@
   --frame: 1336px;
   --pad: 30px;
   --r: 3px;
+  --small: 14.5px;
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 @media (max-width: 639px) { :root { --pad: 20px; } }
+/* Big screens: the frame takes about 86% of the window, and spacing and type grow a little with it. */
+@media (min-width: 1550px) {
+  :root { --frame: min(86vw, 2000px); --pad: clamp(30px, calc(2.6vw - 10px), 56px); --small: clamp(14.5px, calc(.25vw + 10.6px), 17px); }
+  body { font-size: clamp(15.5px, calc(.25vw + 11.6px), 18px); }
+}
 
 html { background: var(--bg); color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -60,6 +65,12 @@ ul, ol { list-style: none; }
 .h2 { font-size: clamp(30px, 3.3vw, 46px); font-weight: 300; letter-spacing: -0.035em; line-height: 1.12; color: var(--fg); text-wrap: balance; }
 .h3 { font-size: clamp(20px, 1.7vw, 23px); font-weight: 400; letter-spacing: -0.018em; line-height: 1.35; color: var(--fg); text-wrap: pretty; }
 .mute { color: var(--quiet); }
+@media (min-width: 1550px) {
+  .h1 { font-size: clamp(86px, 4.7vw, 114px); }
+  .h2 { font-size: clamp(46px, 2.55vw, 62px); }
+  .h3 { font-size: clamp(23px, 1.25vw, 29px); }
+  .label { font-size: clamp(11px, .6vw, 13px); }
+}
 p { text-wrap: pretty; }
 
 .head { padding: clamp(52px, 6.4vw, 92px) var(--pad) clamp(36px, 4.4vw, 64px); }
@@ -69,7 +80,7 @@ p { text-wrap: pretty; }
 /* ---------- Controls ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 17px;
-  border: 1px solid transparent; border-radius: var(--r); font: 500 14.5px/1.2 var(--font-sans); cursor: pointer;
+  border: 1px solid transparent; border-radius: var(--r); font: 500 var(--small)/1.2 var(--font-sans); cursor: pointer;
   transition: background-color .15s, border-color .15s, color .15s;
 }
 .btn svg { flex: none; }
@@ -95,7 +106,7 @@ p { text-wrap: pretty; }
 }
 
 /* Ruled lists with small square bullets. */
-.ruled li { display: grid; grid-template-columns: 5px 1fr; gap: 12px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--dim); }
+.ruled li { display: grid; grid-template-columns: 5px 1fr; gap: 12px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); font-size: var(--small); color: var(--dim); }
 .ruled li:last-child { border-bottom: 1px solid var(--line); }
 .ruled li::before { content: ""; width: 5px; height: 5px; background: var(--quiet); transform: translateY(-2px); }
 .ruled .tag { margin-left: 4px; vertical-align: 1px; }

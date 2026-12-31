@@ -1,11 +1,10 @@
 ---
-import { Picture } from "astro:assets";
 import Layout from "../components/Layout.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import Win from "../components/Win.astro";
 import Shot from "../components/Shot.astro";
-import Dither from "../components/Dither.astro";
+import Media from "../components/Media.astro";
 import Closing from "../components/Closing.astro";
 import OrbitArt from "../components/OrbitArt.astro";
 import GithubMark from "../components/GithubMark.astro";
@@ -13,9 +12,11 @@ import DownloadIcon from "../components/DownloadIcon.astro";
 import { GITHUB_URL, RELEASES_URL, DOWNLOAD_URL, VERSION } from "../config";
 import { asset } from "../lib/url";
 import { chapters, featureCount } from "../data/features";
-import { shot } from "../lib/shots";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
+// Display widths for the pictures: half, third and near-full of the frame.
+const HALF = "(min-width: 1550px) 40vw, (min-width: 1024px) 620px, 94vw";
+const THIRD = "(min-width: 1550px) 27vw, (min-width: 900px) 400px, 94vw";
 const area = (id: string) => asset(`features/#ch-${id}`);
 
 const products = [
@@ -23,25 +24,25 @@ const products = [
     id: "fleet-card", label: "Mission control", tag: "Preview", href: area("fleet"),
     title: "Run the fleet.", rest: "Claude Code and Codex side by side, with what needs you listed first.",
     points: ["Approvals and failures come first", "One worktree and branch for each task", "Alt 4 opens the dashboard, Alt 8 the board"],
-    shot: { name: "mission-control", title: "Mission control", crop: [18, 0, 70], alt: "Mission control with approval requests and failures first, then running agents and work ready for review." },
+    shot: { name: "mission", title: "Mission control", demo: false, alt: "Mission control with approval requests and failures first, then running agents." },
   },
   {
     id: "toolbox-card", label: "Agent Toolbox", tag: "Preview", href: area("toolbox"),
     title: "Approve the plan first.", rest: "Then it is built, tested and reviewed in its own worktree.",
     points: ["Nothing is changed before you choose Implement plan", "Orbit runs your test commands", "Read-only reviewers read the plan and the diff"],
-    shot: { name: "plan", title: "Agent Toolbox", crop: [42, 8, 54], alt: "Agent Toolbox with a plan ready to read and an Implement plan button." },
+    shot: { name: "toolbox", title: "Agent Toolbox", demo: true, alt: "Agent Toolbox with a plan ready to read and an Implement plan button." },
   },
   {
-    id: "merge-card", label: "Before you merge", href: area("merge"),
-    title: "Know what was checked.", rest: "Orbit runs your check command itself before Ship.",
-    points: ["Checks before Ship: off, warn or block", "Preflight checks what else your change touches", "The Change record keeps it on one card (Preview)"],
-    shot: { name: "record", title: "Change record", crop: [27, 26, 46], alt: "The Change record dialog: plan approved, tests run by Orbit passed, reviewed by a different agent, and one item still open." },
+    id: "inbox-card", label: "Inbox", tag: "Preview", href: area("inbox"),
+    title: "Answer what’s waiting.", rest: "An agent that asks before a risky command waits for you.",
+    points: ["Allow or deny the actions an agent forwards", "Your approval rules decide what asks first", "Failed and finished chats land in the same list"],
+    shot: { name: "approval", title: "Inbox", demo: true, alt: "An agent asking whether it can run a publish command, with Allow and Don't allow buttons." },
   },
   {
     id: "ide", label: "Code view", href: area("code"),
     title: "An editor, built in.", rest: "Open any repo or worktree with VS Code keybindings, project search and terminals.",
     points: ["Watch mode follows the agent and marks every edit", "Real shells in tabs, in the workspace’s worktree", "Project search, a git gutter and a diff for every turn"],
-    shot: { name: "code-terminal", title: "Code", crop: [4, 0, 64], alt: "Orbit’s Code view: file explorer, an editor with the agent’s changes marked in the gutter, and a terminal panel." },
+    shot: { name: "code", title: "Code", demo: false, alt: "Orbit’s Code view: an editor with the agent’s changes marked in the gutter, and a terminal panel." },
   },
 ] as const;
 
@@ -51,9 +52,8 @@ const mergeFacts = [
   { label: "Approvals", line: "Risky actions an agent forwards wait for your allow or deny, by the rules you set." },
 ];
 const captures = [
-  { name: "toolbox-ready", title: "Tested and reviewed", crop: [42, 8, 54], win: "Agent Toolbox", alt: "An Agent Toolbox run that is ready: tests passed, four reviewers, two minor findings still open." },
-  { name: "review-pr", title: "Review in one queue", crop: [47, 12, 46], win: "Review", alt: "The Review view on a GitHub pull request, with its files and comment threads." },
-  { name: "review-image", title: "Images, side by side", crop: [55, 14, 45], win: "Review", alt: "An image comparison in the Review view, old logo beside new." },
+  { name: "review-pr", title: "Review in one queue", alt: "The Review view on a GitHub pull request: a file diff with an outdated comment thread." },
+  { name: "review-image", title: "Images, side by side", alt: "An image comparison in the Review view, old logo beside new." },
 ] as const;
 
 // "Why Orbit": the usual way vs Orbit. Every Orbit claim maps to a feature in src/data/features.ts.
@@ -92,21 +92,21 @@ const steps = [
     body: "Start a chat and Orbit cuts a fresh branch and worktree for it. You say what agents may do.",
     points: [["From a prompt, a GitHub issue or a routine"], ["Claude Code or Codex, in its own checkout"], ["Choose an access level before the first run", "Preview"], ["Routines run on a schedule; Simplify tidies code"]],
     link: ["Chats and agents", area("agents")],
-    shot: { name: "approval", title: "Inbox", crop: [45.5, 41, 54], alt: "An agent asking whether it can run a publish command, with Allow and Don't allow buttons." },
+    shot: { name: "access", title: "Welcome", alt: "Orbit’s first-run tour: every task gets its own copy of your code." },
   },
   {
     n: "02", title: "Check it",
     body: "The Inbox collects every agent that asked a question, failed or finished, plus pull requests with failing checks.",
     points: [["Risky actions an agent forwards wait for your answer"], ["Your check command runs before Ship"], ["Mission control shows the whole fleet", "Preview"], ["Mail-style Inbox with one line per chat", "Preview"]],
     link: ["The Inbox", area("inbox")],
-    shot: { name: "inbox", title: "Inbox", crop: [20, 6, 52], alt: "The Inbox listing chats that need you and chats that finished." },
+    shot: { name: "inbox", title: "Inbox", alt: "The Inbox list: chats that need you, then chats that finished." },
   },
   {
     n: "03", title: "Ship it",
     body: "Ship shows the draft PR, check status, review state and changed files.",
     points: [["Commit, push and open a draft pull request"], ["Fix checks and Address comments hand work back"], ["Merge waits for green checks"], ["Save points, and cleanup after merge"]],
     link: ["Ship and GitHub", area("ship")],
-    shot: { name: "ship", title: "Ship", crop: [75.6, 0, 24.4], alt: "The Ship panel with a failing check, a Fix checks button and the changed files." },
+    shot: { name: "ship", title: "Ship", alt: "The Ship panel with a failing check, a Fix checks button and a merge button that waits." },
   },
 ];
 
@@ -157,15 +157,7 @@ function glyph(i: number) {
         <div class="stage-hero rule-top">
           <div class="hero-art"><OrbitArt size="var(--art)" /></div>
           <Win title="Orbit · Fix onboarding crash" class="hero-win">
-            <Picture
-              src={shot("orbit-workspace.png")}
-              alt="Orbit: a Claude Code chat fixing a crash in its own worktree, with other chats in the sidebar."
-              formats={["avif", "webp"]}
-              widths={[640, 960, 1280, 1920, 2560]}
-              sizes="(min-width: 1344px) 1256px, 94vw"
-              loading="eager"
-              fetchpriority="high"
-            />
+            <Media name="hero" demo eager sizes="(min-width: 1550px) 80vw, (min-width: 1344px) 1256px, 94vw" alt="Orbit: a Claude Code chat fixing a crash in its own worktree, with a message box to ask for the next change." />
           </Win>
         </div>
         <ul class="cells works" aria-label="Works with">
@@ -196,23 +188,10 @@ function glyph(i: number) {
                 <h3 class="h3">{p.title} <span class="mute">{p.rest}</span></h3>
                 <ul class="ruled">{p.points.map((t) => <li><span>{t}</span></li>)}</ul>
               </div>
-              <Shot class="rule-top" name={p.shot.name} title={p.shot.title} alt={p.shot.alt} crop={[...p.shot.crop]} />
+              <Shot class="rule-top" name={p.shot.name} title={p.shot.title} alt={p.shot.alt} demo={p.shot.demo} sizes={HALF} />
             </article>
           ))}
         </div>
-      </section>
-
-      <div class="strip" aria-hidden="true"></div>
-
-      <!-- CHANGE RECORD BANNER -->
-      <section class="sec banner" aria-labelledby="record-h">
-        <Dither class="banner-field" cols={90} rows={28} color="#55555d" />
-        <span class="tag">Preview</span>
-        <div class="banner-text">
-          <h2 id="record-h">Change record.</h2>
-          <p>What was planned, tested, reviewed and left open, on one card.</p>
-        </div>
-        <a class="btn btn-primary" href={area("merge")}>See how it works</a>
       </section>
 
       <div class="strip" aria-hidden="true"></div>
@@ -226,18 +205,27 @@ function glyph(i: number) {
             The Change record (Preview) puts the approved plan, what Orbit tested and reviewed, approval requests and what is still open on one card. Save it, or copy it into the pull request.
           </p>
         </div>
-        <ul class="cells three">
-          {mergeFacts.map((f) => (
-            <li class="pad">
-              <div class="p-top"><span class="label strong">{f.label}</span>{f.tag && <span class="tag">{f.tag}</span>}</div>
-              <p class="fact-line">{f.line}</p>
-            </li>
-          ))}
-        </ul>
-        <div class="cells three">
+        <div class="cells merge">
+          <div class="facts">
+            <ul>
+              {mergeFacts.map((f) => (
+                <li class="pad">
+                  <div class="p-top"><span class="label strong">{f.label}</span>{f.tag && <span class="tag">{f.tag}</span>}</div>
+                  <p class="fact-line">{f.line}</p>
+                </li>
+              ))}
+            </ul>
+            <a class="more" href={area("merge")}>How checking works <span aria-hidden="true">→</span></a>
+          </div>
+          <figure class="record">
+            <Shot name="record" title="Change record" demo sizes={HALF} alt="The Change record dialog: plan approved, tests run by Orbit passed, reviewed by a different agent, and one item still open." />
+            <figcaption class="caption rule-top"><span class="label">Change record</span><span class="tag">Preview</span></figcaption>
+          </figure>
+        </div>
+        <div class="cells two captures">
           {captures.map((c) => (
             <figure>
-              <Shot name={c.name} title={c.win} alt={c.alt} crop={[...c.crop]} class="short" />
+              <Shot name={c.name} title="Review" alt={c.alt} sizes={HALF} />
               <figcaption class="caption rule-top"><span class="label">{c.title}</span><span class="tag">Preview</span></figcaption>
             </figure>
           ))}
@@ -347,8 +335,8 @@ function glyph(i: number) {
           </dl>
         </div>
         <div class="cells two">
-          <Shot name="settings-voice" title="Settings · Voice" alt="Voice settings with speech recognition models and microphone controls." crop={[29, 8, 60]} class="short" />
-          <Shot name="voice-setup" title="Set up voice" alt="Set up voice dialog offering speech recognition and natural voice downloads." crop={[28, 28, 44]} class="short" />
+          <Shot name="settings-voice" title="Settings · Voice" alt="Voice settings with a choice of speech recognition models." sizes={HALF} />
+          <Shot name="voice-setup" title="Set up voice" alt="Set up voice dialog offering speech recognition and natural voice downloads." sizes={HALF} />
         </div>
       </section>
 
@@ -408,7 +396,7 @@ function glyph(i: number) {
         <ol class="cells three steps">
           {steps.map((s) => (
             <li>
-              <Shot name={s.shot.name} title={s.shot.title} alt={s.shot.alt} crop={[...s.shot.crop] as [number, number, number]} class="short" />
+              <Shot name={s.shot.name} title={s.shot.title} alt={s.shot.alt} sizes={THIRD} />
               <div class="pad rule-top">
                 <span class="label">{s.n}</span>
                 <h3 class="h3">{s.title}</h3>
@@ -480,20 +468,19 @@ function glyph(i: number) {
 
   .stage-hero {
     --art: min(400px, 92vw);
-    position: relative; height: 880px; padding: 0 40px; overflow: hidden;
+    position: relative; padding: 0 40px; overflow: hidden;
     background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px;
   }
   .hero-art { display: flex; justify-content: center; height: 270px; padding-top: 4px; }
   .hero-art :global(.orbit-art) { flex: none; height: var(--art); }
-  .stage-hero :global(.hero-win) { position: relative; z-index: 5; height: 640px; }
-  .stage-hero :global(.hero-win img) { width: 100%; height: auto; }
-  @media (max-width: 1279px) { .stage-hero { height: auto; } .stage-hero :global(.hero-win) { height: auto; } .stage-hero :global(.hero-win .body) { aspect-ratio: 16 / 9.2; } }
+  .stage-hero :global(.hero-win) { position: relative; z-index: 5; max-width: 1640px; margin-inline: auto; }
+  @media (min-width: 1550px) {
+    .stage-hero { --art: min(27vw, 520px); padding-inline: var(--pad); }
+    .hero-art { height: calc(var(--art) * .68); }
+  }
   @media (max-width: 639px) {
     .stage-hero { --art: 280px; padding: 0 12px; }
     .hero-art { height: 176px; }
-    .stage-hero :global(.hero-win .body) { aspect-ratio: auto; height: 300px; }
-    /* Show the chat, not a whole desktop shrunk to a thumbnail. */
-    .stage-hero :global(.hero-win img) { width: 160%; max-width: none; transform: translate(-28%, -20%); }
   }
 
   .works { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -514,33 +501,25 @@ function glyph(i: number) {
   .p-top .arrow:hover { color: var(--fg); background: var(--raised); }
   .p-text .h3 { margin-top: 26px; max-width: 26em; }
   .p-text .ruled { margin-top: 22px; }
-  .products :global(.stage) { --h: 420px; }
   @media (max-width: 1023px) {
     .products { grid-template-columns: minmax(0, 1fr); }
     .product { display: block; }
   }
 
-  /* ---------- Banner ---------- */
-  .banner { display: flex; align-items: center; gap: 30px; min-height: 120px; padding: 24px var(--pad); background: var(--raised); box-sizing: border-box; }
-  .banner :global(.banner-field) { position: absolute; right: 0; top: 0; width: 36%; height: 100%; }
-  .banner .tag, .banner-text, .banner .btn { position: relative; z-index: 1; }
-  .banner-text { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.35; letter-spacing: -0.015em; }
-  .banner-text h2 { font: inherit; font-weight: 500; color: var(--fg); }
-  .banner .btn { margin-left: auto; }
-  @media (max-width: 767px) {
-    .banner { flex-direction: column; align-items: flex-start; gap: 16px; padding-block: 30px; }
-    .banner .btn { margin-left: 0; }
-    .banner :global(.banner-field) { width: 50%; height: 28%; opacity: .6; }
-  }
-
-  .banner .btn { white-space: nowrap; flex: none; }
-  @media (min-width: 768px) and (max-width: 1023px) { .banner :global(.banner-field) { width: 24%; } }
-
   /* ---------- Rows of three and two ---------- */
   .three, .two { grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 900px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .fact-line { margin-top: 16px; max-width: 46ch; }
-  .three :global(.short), .two :global(.short) { --h: 300px; --h-s: 250px; }
+  .fact-line { margin-top: 12px; max-width: 46ch; }
+  /* Facts beside the Change record; its window sits on the bottom of the row. */
+  .merge { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .merge { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  .facts { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+  .facts ul { align-self: stretch; }
+  .facts li { padding-block: 26px; }
+  .facts li + li { border-top: 1px dotted var(--dot); }
+  .facts .more { padding: 10px var(--pad); }
+  .record, .captures figure { display: flex; flex-direction: column; }
+  .record :global(.stage), .captures :global(.stage) { flex: 1; }
   .caption { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 var(--pad); }
   .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 28px var(--pad); }
   .note p { max-width: 62ch; color: var(--dim); }
@@ -568,7 +547,7 @@ function glyph(i: number) {
   .compare .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); }
   .compare .row:first-child, .compare .row-head + .row { border-top: 0; }
   .compare .row-head { display: none; }
-  .compare p { display: grid; grid-template-columns: 5px 1fr; gap: 12px; align-items: baseline; font-size: 14.5px; }
+  .compare p { display: grid; grid-template-columns: 5px 1fr; gap: 12px; align-items: baseline; font-size: var(--small); }
   .compare i { width: 5px; height: 5px; transform: translateY(-2px); }
   .compare .before i { background: var(--bad); }
   .compare .after i { background: var(--ok); }
@@ -591,7 +570,7 @@ function glyph(i: number) {
   .table dd { text-align: right; color: var(--fg); }
   .table.prose > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .table.prose dt { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 500; }
-  .table.prose dd { text-align: left; color: var(--quiet); font-size: 14.5px; }
+  .table.prose dd { text-align: left; color: var(--quiet); font-size: var(--small); }
   .two > :global(*) { border-top: 1px dotted var(--dot); }
 
   /* ---------- Tiles ---------- */
@@ -602,7 +581,7 @@ function glyph(i: number) {
   .tile { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; min-height: 134px; padding: 20px 18px 18px; transition: background-color .15s; }
   .tile:hover { background: var(--panel); }
   .tile svg { margin-bottom: auto; fill: var(--dim); }
-  .tile-name { margin-top: 18px; font-size: 14.5px; font-weight: 500; line-height: 1.35; color: var(--fg); }
+  .tile-name { margin-top: 18px; font-size: var(--small); font-weight: 500; line-height: 1.35; color: var(--fg); }
   .tile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; line-height: 1.4; }
   .tile-all { position: relative; background: var(--raised); }
   .tile-all .arrow { align-self: flex-end; margin-bottom: auto; }

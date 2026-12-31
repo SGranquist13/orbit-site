@@ -1,7 +1,6 @@
 ---
 import { GITHUB_URL, DOWNLOAD_URL, RELEASES_URL, VERSION } from "../config";
 import { asset } from "../lib/url";
-import Wordmark from "./Wordmark.astro";
 
 const home = asset("");
 const blob = (f: string) => `${GITHUB_URL}/blob/main/${f}`;
@@ -59,25 +58,24 @@ const columns = [
       </Fragment>
     ))}
   </div>
-  <div class="sec mark"><Wordmark /></div>
-  <div class="legal">
+  <div class="sec legal">
     <span>© 2026 · Built by Steven Granquist</span>
     <span>MIT licensed</span>
     <span>Windows 10 and 11</span>
   </div>
+  <div class="strip" aria-hidden="true"></div>
 </footer>
 
 <style>
   .foot { display: grid; grid-template-columns: minmax(0, 1.35fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr); }
   .col { padding: 40px var(--pad) 36px; }
   .gutter { border-inline: 1px dotted var(--dot); background: repeating-linear-gradient(45deg, transparent 0 4px, var(--line) 4px 5px); }
-  h2 { font-size: 14.5px; font-weight: 500; color: var(--fg); margin-bottom: 10px; }
-  li a { display: flex; align-items: center; min-height: 34px; font-size: 14.5px; }
+  h2 { font-size: var(--small); font-weight: 500; color: var(--fg); margin-bottom: 10px; }
+  li a { display: flex; align-items: center; min-height: 34px; font-size: var(--small); }
   li a:hover { color: var(--fg); }
   .tagline { font-size: 25px; font-weight: 400; line-height: 1.2; letter-spacing: -0.025em; color: var(--fg); margin-bottom: 26px; }
   .tagline span { color: var(--quiet); }
-  .mark { border-top: 0; padding: 26px var(--pad) 0; }
-  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 20px var(--pad) 32px; font: 500 10.5px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; border-top: 0; padding: 22px var(--pad); font: 500 10.5px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em; }
   @media (max-width: 1023px) {
     .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .gutter { display: none; }

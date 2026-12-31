@@ -1,40 +1,18 @@
 ---
-/** A dotted cell holding a window onto one real capture. `crop` is [left, top, width] in % of the capture. */
-import { Picture } from "astro:assets";
+/** A dotted cell holding a window onto one picture of the app. */
 import Win from "./Win.astro";
-import { shot } from "../lib/shots";
+import Media from "./Media.astro";
+import type shots from "../data/home-shots.json";
 
-interface Props {
-  name: string;
-  alt: string;
-  title: string;
-  crop?: [number, number, number];
-  class?: string;
-}
-const { name, alt, title, crop = [0, 0, 100], class: className = "" } = Astro.props;
-const [l, t, w] = crop;
-const scale = 100 / w;
+interface Props { name: keyof typeof shots; alt: string; title: string; sizes: string; demo?: boolean; class?: string }
+const { name, alt, title, sizes, demo, class: className = "" } = Astro.props;
 ---
 
 <div class:list={["stage", className]}>
-  <Win title={title}>
-    <Picture
-      src={shot(`orbit-${name}.png`)}
-      alt={alt}
-      formats={["avif", "webp"]}
-      widths={[640, 960, 1280, 1920, 2560]}
-      sizes={`(min-width: 1024px) ${Math.round(620 * scale)}px, ${Math.round(100 * scale)}vw`}
-      loading="lazy"
-      decoding="async"
-      style={`width:${(scale * 100).toFixed(2)}%;transform:translate(-${l}%,-${t}%)`}
-    />
-  </Win>
+  <Win title={title}><Media name={name} alt={alt} sizes={sizes} demo={demo} /></Win>
 </div>
 
 <style>
-  .stage { display: flex; flex-direction: column; box-sizing: border-box; height: var(--h, 400px); padding: 32px var(--pad) 0; overflow: hidden; background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
-  .stage :global(.win) { flex: 1; }
-  .stage :global(picture) { display: contents; }
-  .stage :global(img) { position: absolute; left: 0; top: 0; max-width: none; height: auto; }
-  @media (max-width: 639px) { .stage { height: var(--h-s, 260px); padding: 20px 14px 0; } }
+  .stage { display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; padding: var(--stage-top, 32px) var(--pad) 0; overflow: hidden; background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
+  @media (max-width: 639px) { .stage { padding: 20px 12px 0; } }
 </style>

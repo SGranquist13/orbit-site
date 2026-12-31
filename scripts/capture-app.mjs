@@ -43,7 +43,6 @@ const shots = {
   workspace: [launch(), async () => {}],
   record: [launch("w2"), (p) => palette(p, "Change record")],
   plan: [`${launch()}&toolbox`, (p) => toolbox(p, "Plan ready")],
-  "toolbox-ready": [`${launch()}&toolbox`, (p) => toolbox(p, "Ready for you")],
   access: ["?firstRun", async (p) => {
     await p.getByRole("button", { name: "Get started" }).click();
     for (let i = 0; i < 4; i++) {
@@ -72,19 +71,6 @@ const shots = {
     await watch(p);
     await p.evaluate(() => window.dispatchEvent(new CustomEvent("orbit-simulate-agent-edit")));
     await wait(p, 5200);
-  }],
-  "code-terminal": ["", async (p) => {
-    await watch(p);
-    await p.evaluate(() => window.dispatchEvent(new CustomEvent("orbit-simulate-agent-edit")));
-    await wait(p, 16000);
-    await press(p, "Control+`");
-    await wait(p, 1200);
-    await p.locator(".xterm-helper-textarea").last().focus();
-    await p.keyboard.type("ls");
-    await press(p, "Enter");
-    // The mock shell's resize raises a notice the desktop app does not have.
-    const dismiss = p.getByRole("button", { name: "Dismiss" });
-    if (await dismiss.count()) await dismiss.first().click();
   }],
   ship: [launch(), (p) => press(p, "Control+Shift+G")],
   split: [launch("w3"), async () => {}],

@@ -1,7 +1,9 @@
+import { initDemos } from "./demos";
 import { initOrbits } from "./orbit";
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 initOrbits(reduced);
+initDemos();
 
 /* Phone menu: close it once a link is chosen, or on Escape or an outside tap. */
 const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");

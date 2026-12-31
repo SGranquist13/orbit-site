@@ -9,7 +9,7 @@
   .stage { position:relative; width:100%; height:100%; }
   canvas#dither { position:absolute; inset:0; image-rendering:pixelated; }
   .brand { position:absolute; display:flex; align-items:center; gap:12px; font-weight:600; letter-spacing:-0.02em; }
-  .mark { display:inline-block; background:#ececef; -webkit-mask:url("../../media/brand/orbit-art.png") center/contain no-repeat; mask:url("../../media/brand/orbit-art.png") center/contain no-repeat luminance; aspect-ratio:1; }
+  .mark { display:inline-block; background:#ececef; -webkit-mask:url("../../src/assets/brand/orbit-art.png") center/contain no-repeat; mask:url("../../src/assets/brand/orbit-art.png") center/contain no-repeat luminance; aspect-ratio:1; }
   .eyebrow { font-family:JBM; text-transform:uppercase; letter-spacing:.08em; color:var(--mute); font-weight:500; }
   h1 { text-wrap:balance; font-weight:560; letter-spacing:-0.04em; line-height:1.0; }
   h1 span { color:var(--mute); display:block; }
@@ -27,7 +27,7 @@
 const q = new URLSearchParams(location.search);
 const W = +q.get("w"), H = +q.get("h"), layout = q.get("layout");
 document.documentElement.style.setProperty("--w", W + "px"); document.documentElement.style.setProperty("--h", H + "px");
-const raw = "../../media/raw/", brand = "../../media/brand/";
+const raw = "../../src/assets/raw/";
 const stage = document.getElementById("stage");
 const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); const n = t.content.firstChild; stage.appendChild(n); return n; };
 // Bayer 8x8 radial glow, same language as the site.
@@ -46,11 +46,10 @@ const S = (W / 1200); // scale unit
 if (layout === "og") {
   glow(W * 0.78, H * 0.62, W * 0.55, H * 0.75);
   el(`<div class="brand" style="left:${56*S}px;top:${52*S}px;font-size:${30*S}px"><span class="mark" style="width:${48*S}px"></span>orbit</div>`);
-  el(`<div class="eyebrow" style="position:absolute;left:${56*S}px;top:${190*S}px;font-size:${14*S}px">Desktop + iPhone</div>`);
-  el(`<h1 style="position:absolute;left:${56*S}px;top:${226*S}px;font-size:${56*S}px;width:${560*S}px">Run a fleet of<br>coding agents.<span>Ship from anywhere.</span></h1>`);
-  el(`<div style="position:absolute;left:${56*S}px;bottom:${52*S}px;font-size:${19*S}px;color:var(--dim);width:${520*S}px;line-height:1.45;text-wrap:balance">Every task gets its own worktree, branch, and agent.</div>`);
-  el(`<div class="win" style="left:${660*S}px;top:${118*S}px;width:${760*S}px"><img src="${raw}orbit-dark-ship.png"></div>`);
-  el(`<div class="phone" style="left:${938*S}px;top:${300*S}px;width:${200*S}px;padding:${7*S}px;border-radius:${32*S}px"><div class="screen" style="border-radius:${25*S}px"><div class="island"></div><img src="${raw}mobile-inbox.png"></div></div>`);
+  el(`<div class="eyebrow" style="position:absolute;left:${56*S}px;top:${170*S}px;font-size:${14*S}px">Windows · Claude Code + Codex</div>`);
+  el(`<h1 style="position:absolute;left:${56*S}px;top:${206*S}px;font-size:${52*S}px;width:${560*S}px">Run a fleet of<br>coding agents.<span>Check it before<br>you merge.</span></h1>`);
+  el(`<div style="position:absolute;left:${56*S}px;bottom:${52*S}px;font-size:${19*S}px;color:var(--dim);width:${520*S}px;line-height:1.45;text-wrap:balance">Every task gets its own worktree, branch and agent.</div>`);
+  el(`<div class="win" style="left:${660*S}px;top:${118*S}px;width:${760*S}px"><img src="${raw}orbit-workspace.png"></div>`);
 }
 if (layout === "square") {
   glow(W * 0.5, H * 0.78, W * 0.7, H * 0.5, 5);

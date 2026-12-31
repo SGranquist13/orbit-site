@@ -3,7 +3,7 @@
 // Only built features belong here. Planned items and ideas stay out.
 //
 // Tags follow FEATURES.md for v0.5.0:
-//   no tag    = Available (shipped and verified end to end in the real app)
+//   no tag    = Available (shipped, works in the real app)
 //   "Preview" = built and usable, still being validated
 //
 // media.shot is a file in src/assets/raw/. crop is the region to show, as percentages of the

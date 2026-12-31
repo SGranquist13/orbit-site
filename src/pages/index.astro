@@ -201,13 +201,14 @@ function glyph(i: number) {
         <div class="head">
           <span class="label">Before you merge</span>
           <h2 class="h2">Know what you’re merging. <span class="mute">And what nobody checked.</span></h2>
-          <p class="intro">
-            The Change record (Preview) puts the approved plan, what Orbit tested and reviewed, approval requests and what is still open on one card. Save it, or copy it into the pull request.
-          </p>
         </div>
         <div class="cells merge">
           <div class="facts">
             <ul>
+              <li class="pad">
+                <div class="p-top"><span class="label strong">Change record</span><span class="tag">Preview</span></div>
+                <p class="fact-line">The approved plan, what Orbit tested and reviewed, approval requests and what is still open, on one card. Save it, or copy it into the pull request.</p>
+              </li>
               {mergeFacts.map((f) => (
                 <li class="pad">
                   <div class="p-top"><span class="label strong">{f.label}</span>{f.tag && <span class="tag">{f.tag}</span>}</div>
@@ -219,7 +220,6 @@ function glyph(i: number) {
           </div>
           <figure class="record">
             <Shot name="record" title="Change record" demo sizes={HALF} alt="The Change record dialog: plan approved, tests run by Orbit passed, reviewed by a different agent, and one item still open." />
-            <figcaption class="caption rule-top"><span class="label">Change record</span><span class="tag">Preview</span></figcaption>
           </figure>
         </div>
         <div class="cells two captures">
@@ -515,7 +515,7 @@ function glyph(i: number) {
   @media (min-width: 900px) { .merge { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
   .facts { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
   .facts ul { align-self: stretch; }
-  .facts li { padding-block: 26px; }
+  .facts li { padding-block: 20px; }
   .facts li + li { border-top: 1px dotted var(--dot); }
   .facts .more { padding: 10px var(--pad); }
   .record, .captures figure { display: flex; flex-direction: column; }

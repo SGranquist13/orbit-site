@@ -75,7 +75,6 @@ p { text-wrap: pretty; }
 
 .head { padding: clamp(52px, 6.4vw, 92px) var(--pad) clamp(36px, 4.4vw, 64px); }
 .head .h2 { margin-top: 12px; max-width: 24em; }
-.head .intro { margin-top: 18px; max-width: 62ch; }
 
 /* ---------- Controls ---------- */
 .btn {

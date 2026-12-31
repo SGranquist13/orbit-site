@@ -1,6 +1,4 @@
 ---
-import { Image } from "astro:assets";
-import mark from "../assets/brand/app-icon-desktop.png";
 import Button from "./Button.astro";
 import GithubMark from "./GithubMark.astro";
 import { GITHUB_URL } from "../config";
@@ -11,9 +9,8 @@ const onHome = Astro.url.pathname.replace(/\/$/, "") === home.replace(/\/$/, "")
 const links = [
   { href: onHome ? "#features" : `${home}#features`, label: "Product" },
   { href: onHome ? "#review" : `${home}#review`, label: "Review" },
-  { href: onHome ? "#ide" : `${home}#ide`, label: "IDE" },
+  { href: onHome ? "#ide" : `${home}#ide`, label: "Editor" },
   { href: onHome ? "#voice" : `${home}#voice`, label: "Voice" },
-  { href: onHome ? "#mobile" : `${home}#mobile`, label: "Mobile" },
   { href: asset("features/"), label: "Features" },
 ];
 ---
@@ -21,7 +18,12 @@ const links = [
 <header data-nav class="nav">
   <div class="container-wide bar">
     <a href={onHome ? "#top" : home} class="brand" aria-label="Orbit home">
-      <Image src={mark} alt="" width={28} height={28} densities={[1, 2]} format="png" class="mark" />
+      <svg class="mark" viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true">
+        <g transform="rotate(-23 16 16)">
+          <path d="M6 16a10 10 0 0 1 20 0c-4 1.9-16 1.9-20 0Zm1 4c4 1.2 14 1.2 18 0a10 10 0 0 1-18 0Z" />
+          <path d="M8 12C-5 14 0 20 16 20s21-6 8-8v1.5c8 1.7 6 4.9-8 4.9S0 15.2 8 13.5Z" />
+        </g>
+      </svg>
       <span>orbit</span>
     </a>
     <nav class="links" aria-label="Primary" data-nav-links>
@@ -49,7 +51,7 @@ const links = [
   .nav[data-scrolled] .rule { opacity: 1; }
   .bar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; font-size: 20px; letter-spacing: -0.03em; }
-  .brand :global(.mark) { width: 28px; height: 28px; border-radius: 6px; mix-blend-mode: lighten; }
+  .brand .mark { width: 28px; height: 28px; }
   .links { position: relative; display: flex; gap: 32px; margin-left: auto; margin-right: 32px; }
   .links a { font-size: 14px; font-weight: 450; color: var(--dim); transition: color .15s; }
   .links a:hover, .links a[data-current] { color: var(--fg); }

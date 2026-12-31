@@ -10,62 +10,23 @@ import DitherField from "../components/DitherField.astro";
 import DitherReveal from "../components/DitherReveal.astro";
 import OrbitArt from "../components/OrbitArt.astro";
 import WindowFrame from "../components/WindowFrame.astro";
-import PhoneFrame from "../components/PhoneFrame.astro";
 import Kbd from "../components/Kbd.astro";
 import Footer from "../components/Footer.astro";
 import Marquee from "../components/Marquee.astro";
 import { GITHUB_URL, VERSION } from "../config";
 import { asset } from "../lib/url";
-import { chapters, featureCount, areaCount, releasedIn, soonCount, previewCount } from "../data/features";
-import { story } from "../data/story";
+import { chapters, featureCount, areaCount, previewCount } from "../data/features";
 import { shot } from "../lib/shots";
 
-const workspace = shot("orbit-dark-workspace.png");
-const mobileWorkspace = shot("mobile-workspace.png");
-const mobileWorkspaces = shot("mobile-workspaces.png");
-const mobileInbox = shot("mobile-inbox.png");
-const mobileActivity = shot("mobile-activity.png");
-const mobileDiff = shot("mobile-diff.png");
-
-const statement =
-  "Agents are fast. Waiting on them isn't. Orbit runs every task in its own worktree and tells you the moment one needs you: a question, a failed check, a finished pull request.";
-const words = statement.split(" ");
-
-const features = story.map((f) => ({ ...f, img: shot(f.shot) }));
-const total = String(features.length).padStart(2, "0");
-
-const steps = [
-  { title: "Add a repo.", line: "Point Orbit at any git repository on your machine." },
-  { title: "Start workspaces.", line: "Each one is a branch, a worktree, and an agent. Run as many as you like." },
-  { title: "Review and ship.", line: "Answer from the inbox, open a PR from Ship, or do it all from your phone." },
-];
-
-// "Why Orbit": the usual way vs Orbit. Every Orbit claim maps to a built feature in src/data/features.ts.
-const why = [
-  { label: "RUNNING TEN", before: "Ten terminal tabs, and ten branches to keep in your head.", orbit: "Ten workspaces in one sidebar, each in its own worktree, with live status and diff stats." },
-  { label: "KNOWING WHEN", before: "You check every tab to find the one that's stuck.", orbit: "The inbox lists only what needs you, with a suggested reply one keystroke away." },
-  { label: "SHIPPING", before: "The agent stops at a diff. The PR, the CI and the merge are on you.", orbit: "Ship opens the PR, Fix CI chases red checks, and merge waits for green." },
-  { label: "STAYING CLEAN", before: "Branches drift, collide and pile up.", orbit: "Save points, auto-sync onto main, overlap warnings, and cleanup after merge." },
-  { label: "GUARDRAILS", before: "“Please don't edit anything,” written in the prompt.", orbit: "Read-only roles, blocked at the tool layer." },
-  { label: "AWAY FROM THE DESK", before: "Work stalls the moment you walk away.", orbit: "Answer, steer or stop any agent from your phone, end-to-end encrypted." },
-  { label: "YOUR STACK", before: "Another app, with its own account, its own model and its own bill.", orbit: "Your own Claude Code and Codex, on your machine and your accounts." },
-];
-
-const facts = [
-  { label: "ENCRYPTED", line: "End-to-end encrypted after the pairing handshake." },
-  { label: "LIVE", line: "Transcripts stream as the agent works." },
-  { label: "IN CONTROL", line: "Send a message or stop a turn from your phone." },
-];
+const workspace = shot("orbit-workspace.png");
 
 // "Everything in Orbit": crop geometry. The box aspect follows the crop; the image is scaled to fill it.
 const SRC = { w: 2560, h: 1600 };
-const PHONE = { w: 1170, h: 2532 };
 const chapterMedia = chapters.map((c) => {
   const [l, t, w, h] = c.media.crop ?? [0, 0, 100, 100];
   return {
     ...c,
     img: shot(c.media.shot),
-    phoneImg: c.media.phone ? shot(c.media.phone) : undefined,
     aspect: (w * SRC.w) / (h * SRC.h),
     imgWidthPct: 10000 / w,
     left: (l / w) * 100,
@@ -73,25 +34,22 @@ const chapterMedia = chapters.map((c) => {
     cropW: w,
   };
 });
-const areas = areaCount;
-const apps = 2;
-void PHONE;
 const stats = [
   { n: featureCount, label: "FEATURES" },
-  { n: areas, label: "AREAS" },
-  { n: apps, label: "APPS (DESKTOP + IPHONE)" },
+  { n: areaCount, label: "AREAS" },
+  { n: previewCount, label: "STILL IN PREVIEW" },
 ];
 const keyLabel = (k: string[]) => k.join(" ");
 ---
 
-<Layout title="Every feature — Orbit" description={`Every feature in Orbit ${VERSION} and Orbit Mobile: the built-in IDE, agents, review, shipping and routines, with Preview and Coming soon features marked.`}>
+<Layout title="Every feature — Orbit" description={`Every feature in Orbit ${VERSION}: plan approval, Agent Toolbox, Mission control, the Inbox, review and shipping, with Preview features marked.`}>
   <Nav />
   <main id="top">
     <!-- EVERYTHING IN ORBIT -->
     <section id="everything" class="section everything" data-everything>
       <div class="container">
         <Eyebrow>EVERYTHING IN ORBIT</Eyebrow>
-        <h1 class="h2 sec-h2">Every feature, already built.<br /> <span class="mute">Here's the whole list.</span></h1>
+        <h1 class="h2 sec-h2">What Orbit does.<br /> <span class="mute">With what is still in Preview marked.</span></h1>
         <dl class="stats" data-stats>
           {
             stats.map((s) => (
@@ -105,7 +63,7 @@ const keyLabel = (k: string[]) => k.join(" ");
       </div>
 
       <div class="container ev-wrap">
-        <!-- Mobile and tablet: sticky chip bar -->
+        <!-- Small screens: sticky chip bar -->
         <nav class="chips" data-chips aria-label="Chapters">
           <div class="chips-track" data-chips-track>
             {
@@ -127,8 +85,7 @@ const keyLabel = (k: string[]) => k.join(" ");
                     <li>
                       <a class="index-row" href={`#ch-${c.id}`} data-index={c.id} data-active={i === 0 ? "" : undefined}>
                         <span class="index-title">{c.title}</span>
-                        {releasedIn(c) === 0 && <span class="index-count">Soon</span>}
-                      </a>
+                        </a>
                     </li>
                   ))
                 }
@@ -147,27 +104,20 @@ const keyLabel = (k: string[]) => k.join(" ");
                     <p class="ch-lead">{c.lead}</p>
                   </header>
 
-                  {c.phoneImg ? (
-                    <div class="ch-phones" role="img" aria-label={c.media.alt}>
-                      <DitherReveal class="ch-phone" cell={4}><PhoneFrame image={c.img} alt="" /></DitherReveal>
-                      <DitherReveal class="ch-phone" cell={4} delay={0.15}><PhoneFrame image={c.phoneImg} alt="" /></DitherReveal>
+                  <WindowFrame class="ch-frame" style={`aspect-ratio:${c.aspect.toFixed(4)}`}>
+                    <div class="ch-crop" data-crop>
+                      <Picture
+                        src={c.img}
+                        alt={c.media.alt}
+                        formats={["avif", "webp"]}
+                        widths={[1280, 1920, 2560]}
+                        sizes={`(min-width: 1024px) ${Math.round(c.imgWidthPct * 0.62)}vw, ${Math.round(c.imgWidthPct)}vw`}
+                        loading="lazy"
+                        decoding="async"
+                        style={`width:${c.imgWidthPct.toFixed(3)}%;left:-${c.left.toFixed(3)}%;top:-${c.top.toFixed(3)}%`}
+                      />
                     </div>
-                  ) : (
-                    <WindowFrame class="ch-frame" style={`aspect-ratio:${c.aspect.toFixed(4)}`}>
-                      <div class="ch-crop" data-crop>
-                        <Picture
-                          src={c.img}
-                          alt={c.media.alt}
-                          formats={["avif", "webp"]}
-                          widths={[1280, 1920, 2560]}
-                          sizes={`(min-width: 1024px) ${Math.round(c.imgWidthPct * 0.62)}vw, ${Math.round(c.imgWidthPct)}vw`}
-                          loading="lazy"
-                          decoding="async"
-                          style={`width:${c.imgWidthPct.toFixed(3)}%;left:-${c.left.toFixed(3)}%;top:-${c.top.toFixed(3)}%`}
-                        />
-                      </div>
-                    </WindowFrame>
-                  )}
+                  </WindowFrame>
 
                   <ul class="ch-grid" data-feats>
                     {c.features.map((f) => (
@@ -175,7 +125,7 @@ const keyLabel = (k: string[]) => k.join(" ");
                         <div class="dither-rule"></div>
                         <div class="feat-title">
                           <h4>{f.title}</h4>
-                          {f.tag && <span class="tag" data-soon={f.tag === "Coming soon" ? "" : undefined}>{f.tag}</span>}
+                          {f.tag && <span class="tag">{f.tag}</span>}
                         </div>
                         <p>{f.body}</p>
                         {f.keys && (
@@ -213,7 +163,7 @@ const keyLabel = (k: string[]) => k.join(" ");
           </div>
         </div>
         <h2 class="h2">Run your next ten tasks in parallel.</h2>
-        <p class="lead">Orbit is open source under the MIT license. Download the Windows installer, or build it from source. Orbit Mobile is still in development.</p>
+        <p class="lead">Orbit is open source under the MIT license. Download the Windows installer, or build it from source. The installer is not code-signed, so Windows may show an “unknown publisher” warning.</p>
         <div class="ctas">
           <Button href={GITHUB_URL}><GithubMark size={18} />View on GitHub</Button>
           <Button href={asset("")} variant="secondary">Back to the overview</Button>
@@ -246,14 +196,6 @@ const keyLabel = (k: string[]) => k.join(" ");
   .window-stage { position: relative; perspective: 1600px; max-width: var(--container); margin-inline: auto; }
   .window-stage :global([data-hero-window]) { will-change: transform; }
 
-  /* About 35% of the phone's width sits past the window's right edge, 10% of its height past the bottom. */
-  .hero-phone {
-    position: absolute; z-index: 11; width: 15%; bottom: 0; transform: translateY(10%);
-    left: calc(100% - 15% * 0.65);
-  }
-  @media (max-width: 1339px) { .hero-phone { left: calc(85% + var(--gutter) * 0.9); } }
-  @media (max-width: 1023px) { .hero-phone { display: none; } }
-
   /* ---------- Statement ---------- */
   .statement { padding-top: 64px; }
   .statement-text {
@@ -261,7 +203,7 @@ const keyLabel = (k: string[]) => k.join(" ");
     letter-spacing: -0.03em; line-height: 1.18; color: var(--fg); text-wrap: pretty;
   }
 
-  /* ---------- Features (mobile-first: stacked) ---------- */
+  /* ---------- Features (stacked first) ---------- */
   .features { overflow-x: clip; padding-top: 64px; }
   .feat-grid { display: block; }
   .feat-h2 { margin-top: 20px; font-size: clamp(34px, 3.4vw, 46px); }
@@ -315,7 +257,7 @@ const keyLabel = (k: string[]) => k.join(" ");
     .slide, .item::after, .item-body { transition: none; }
   }
 
-  /* ---------- Mobile ---------- */
+  /* ---------- Why Orbit ---------- */
   .why-table { margin-top: 64px; }
   .why-row { display: grid; grid-template-columns: 1fr; gap: 10px; padding-block: 28px; position: relative; }
   .why-row::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
@@ -336,27 +278,9 @@ const keyLabel = (k: string[]) => k.join(" ");
     .why-after { font-size: 18px; }
   }
 
-  .mobile { overflow-x: clip; }
-  .mobile-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .mobile-head .h2 { margin-top: 20px; }
-  .mobile-head .lead { margin-top: 20px; }
-  .fan { --pw: 260px; position: relative; height: calc((var(--pw) - 20px) * 2.1641 + 20px + 112px); margin-top: 56px; }
-  .fan :global(.fan-phone) { position: absolute; top: 48px; left: 50%; width: var(--pw); margin-left: calc(var(--pw) / -2); }
-  .fan :global(.fan-left) { transform: translateX(-58%) translateY(12px) rotate(-5deg) scale(0.94); z-index: 2; display: none; }
-  .fan :global(.fan-right) { transform: translateX(58%) translateY(12px) rotate(5deg) scale(0.94); z-index: 2; display: none; }
-  .fan :global(.fan-outer) { display: none; z-index: 1; filter: brightness(0.6); }
-  .fan :global(.fan-outer-left) { transform: translateX(-106%) translateY(40px) rotate(-9deg) scale(0.86); }
-  .fan :global(.fan-outer-right) { transform: translateX(106%) translateY(40px) rotate(9deg) scale(0.86); }
-  .fan :global(.fan-center) { transform: translateY(-24px); z-index: 3; }
-  @media (min-width: 640px) {
-    .fan { --pw: clamp(220px, 28vw, 300px); }
-    .fan :global(.fan-left), .fan :global(.fan-right) { display: block; }
-  }
-  @media (min-width: 1100px) {
-    .fan { --pw: clamp(210px, 17vw, 250px); }
-    .fan :global(.fan-outer) { display: block; }
-  }
-
+  .center-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .center-head .h2 { margin-top: 20px; }
+  .center-head .lead { margin-top: 20px; }
   .facts { list-style: none; margin: 96px 0 0; padding: 0; display: grid; gap: 40px; }
   .fact :global(.fact-label) { display: block; margin-top: 20px; color: var(--fg); }
   .fact p { margin: 12px 0 0; max-width: 30ch; }
@@ -433,8 +357,6 @@ const keyLabel = (k: string[]) => k.join(" ");
   .ch-crop :global(picture) { display: contents; }
   .ch-crop :global(img) { position: absolute; max-width: none; height: auto; }
 
-  .ch-phones { display: flex; justify-content: center; gap: 20px; margin-top: 32px; }
-  .ch-phones :global(.ch-phone) { width: min(280px, calc((100% - 20px) / 2)); }
 
   .ch-grid { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: 40px; }
   .feat { padding: 0 0 28px; }
@@ -468,7 +390,6 @@ const keyLabel = (k: string[]) => k.join(" ");
   }
   @media (max-width: 639px) {
     .stats { gap: 28px 40px; }
-    .ch-phones { gap: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .chip, .index-row, .index-row::before { transition: none; }
@@ -499,26 +420,5 @@ const keyLabel = (k: string[]) => k.join(" ");
     .why-row { grid-template-columns: 240px 1fr 1.2fr; }
   }
 
-  /* Phones: the fan becomes a swipeable row of all five screens, sized so a whole phone fits short viewports. */
-  @media (max-width: 639px) {
-    .fan {
-      --pw: min(62vw, 240px, calc((64svh - 20px) / 2.1641 + 20px));
-      height: auto; margin-top: 40px; margin-inline: calc(var(--gutter) * -1);
-      display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-      padding: 8px calc(50vw - var(--pw) / 2) 20px; scrollbar-width: none;
-    }
-    .fan::-webkit-scrollbar { display: none; }
-    .fan :global(.fan-phone) {
-      position: relative; top: auto; left: auto; margin: 0; flex: none; width: var(--pw);
-      display: block !important; transform: none !important; filter: none !important; scroll-snap-align: center;
-    }
-    .fan :global(.fan-center) { order: 1; }
-    .fan :global(.fan-left) { order: 2; }
-    .fan :global(.fan-right) { order: 3; }
-    .fan :global(.fan-outer-left) { order: 4; }
-    .fan :global(.fan-outer-right) { order: 5; }
-    .fan-hint { display: block; }
-  }
-  .fan-hint { display: none; margin: 4px 0 0; text-align: center; color: var(--mute); }
 </style>
 

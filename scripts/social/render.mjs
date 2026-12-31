@@ -21,6 +21,8 @@ async function shot(name, w, h, layout) {
 
 fs.mkdirSync("social", { recursive: true });
 await shot("public/og.png", 1200, 627, "og");
+// --og: only the site's link preview.
+if (process.argv.includes("--og")) { await browser.close(); process.exit(0); }
 await shot("social/linkedin-og.png", 1200, 627, "og");
 await shot("social/github-social-preview.png", 1280, 640, "og");
 await shot("social/linkedin-square.png", 1200, 1200, "square");

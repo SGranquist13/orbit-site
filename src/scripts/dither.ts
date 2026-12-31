@@ -23,8 +23,8 @@ const hex = (h: string): [number, number, number] => {
   const n = parseInt(h.replace("#", ""), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
-const cssVar = (name: string, fallback: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+const cssVar = (name: string, fallback: string, el: Element = document.documentElement) =>
+  getComputedStyle(el).getPropertyValue(name).trim() || fallback;
 
 /** Radial glow rendered as a 1-bit Bayer 8x8 field, in line-strong..dim greys. */
 function paintField(canvas: HTMLCanvasElement) {
@@ -38,8 +38,8 @@ function paintField(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const img = ctx.createImageData(w, h);
-  const lo = hex(cssVar("--line-strong", "#34343b"));
-  const hi = hex(cssVar(canvas.dataset.hi === "dim" ? "--dim" : "--mute", "#63636c"));
+  const lo = hex(cssVar("--field-lo", "#1d1d21"));
+  const hi = hex(cssVar("--field-hi", "#424248"));
   const horizon = canvas.dataset.variant === "horizon";
   // Horizon: a large circle whose rim rises from the bottom. Bright limb, atmosphere above, dim surface below.
   const R = w * 0.95;
@@ -105,7 +105,7 @@ export function initDitherReveals(reduced: boolean) {
     canvas.height = h;
     const ctx = canvas.getContext("2d")!;
     const img = ctx.createImageData(w, h);
-    const [r, g, b] = hex(cssVar("--bg", "#050506"));
+    const [r, g, b] = hex(cssVar("--bg", "#0b0b0d", host));
     const draw = (p: number) => {
       const limit = p * 64;
       for (let y = 0; y < h; y++) {

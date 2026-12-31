@@ -44,12 +44,11 @@ if (!reduced) {
   gsap.ticker.add((t) => l.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 
-  /* 2. Hero load: eyebrow, H1 lines, lead, CTAs. */
-  gsap.fromTo(
-    gsap.utils.toArray<HTMLElement>("[data-hero-in]"),
-    { opacity: 0, y: 16 },
-    { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 },
-  );
+  /* 2. Hero load: eyebrow, H1 lines, lead, CTAs. Only the home page has them. */
+  const heroIn = gsap.utils.toArray<HTMLElement>("[data-hero-in]");
+  if (heroIn.length) {
+    gsap.fromTo(heroIn, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 });
+  }
 
   /* 3. Product window settles flat as it reaches the viewport centre. */
   const win = document.querySelector<HTMLElement>("[data-hero-window]");
@@ -65,19 +64,6 @@ if (!reduced) {
         scrollTrigger: { trigger: win, start: "top 95%", end: "center center", scrub: 0.6 },
       },
     );
-    const phone = document.querySelector<HTMLElement>("[data-hero-phone]");
-    if (phone) {
-      gsap.fromTo(
-        phone,
-        { y: 40, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: { trigger: win, start: "top 70%", end: "center center", scrub: 0.6 },
-        },
-      );
-    }
   }
 
   /* Dither field parallax at 0.5x (moves at half the scroll speed). */
@@ -122,7 +108,7 @@ if (!reduced) {
       .timeline({
         scrollTrigger: { trigger: el, start: "top 70%", end: "bottom 40%", scrub: 0.6 },
       })
-      .fromTo(words, { color: "#34343b" }, { color: "#ececef", ease: "none", stagger: 1, duration: 1 });
+      .fromTo(words, { color: cssVar("--line-strong") }, { color: cssVar("--fg"), ease: "none", stagger: 1, duration: 1 });
   });
 }
 
@@ -184,34 +170,11 @@ document.querySelectorAll<HTMLElement>("[data-why-row]").forEach((row) => {
   const after = row.querySelector(".why-after");
   const pxB = row.querySelector(".px-before");
   const pxA = row.querySelector(".px-after");
-  if (before) gsap.fromTo(before, { opacity: 1 }, { opacity: 0.55, ease: "none", scrollTrigger: st });
+  if (before) gsap.fromTo(before, { opacity: 1 }, { opacity: 0.9, ease: "none", scrollTrigger: st });
   if (pxB) gsap.fromTo(pxB, { backgroundColor: cssVar("--bad") }, { backgroundColor: cssVar("--line-strong"), ease: "none", scrollTrigger: st });
-  if (after) gsap.fromTo(after, { opacity: 0.25, x: 12 }, { opacity: 1, x: 0, ease: "none", scrollTrigger: st });
+  if (after) gsap.fromTo(after, { opacity: 0.8, x: 12 }, { opacity: 1, x: 0, ease: "none", scrollTrigger: st });
   if (pxA) gsap.fromTo(pxA, { backgroundColor: cssVar("--line-strong") }, { backgroundColor: cssVar("--ok"), ease: "none", scrollTrigger: st });
 });
-
-/* 7. Mobile phone fan: phones start stacked behind the centre one and fan out as the section enters.
-   Inner pair first, the outer pair (wide screens only) follows a beat later; the centre rises. */
-const fan = document.querySelector<HTMLElement>("[data-fan]");
-if (fan && !reduced) {
-  const mq = gsap.matchMedia();
-  const inner = (st: ScrollTrigger.Vars) => {
-    gsap.fromTo(".fan-left", { xPercent: 0, y: 0, rotate: 0, scale: 1 }, { xPercent: -58, y: 12, rotate: -5, scale: 0.94, ease: "none", scrollTrigger: st });
-    gsap.fromTo(".fan-right", { xPercent: 0, y: 0, rotate: 0, scale: 1 }, { xPercent: 58, y: 12, rotate: 5, scale: 0.94, ease: "none", scrollTrigger: st });
-    gsap.fromTo(".fan-center", { y: 0 }, { y: -24, ease: "none", scrollTrigger: st });
-  };
-  mq.add("(min-width: 640px) and (max-width: 1099px)", () => {
-    gsap.set(".fan-phone", { clearProps: "transform" });
-    inner({ trigger: fan, start: "top 80%", end: "center 55%", scrub: 0.6 });
-  });
-  mq.add("(min-width: 1100px)", () => {
-    gsap.set(".fan-phone", { clearProps: "transform" });
-    inner({ trigger: fan, start: "top 80%", end: "center 60%", scrub: 0.6 });
-    const outer = { trigger: fan, start: "top 70%", end: "center 50%", scrub: 0.6 };
-    gsap.fromTo(".fan-outer-left", { xPercent: -58, y: 12, rotate: -5, scale: 0.94 }, { xPercent: -106, y: 40, rotate: -9, scale: 0.86, ease: "none", scrollTrigger: outer });
-    gsap.fromTo(".fan-outer-right", { xPercent: 58, y: 12, rotate: 5, scale: 0.94 }, { xPercent: 106, y: 40, rotate: 9, scale: 0.86, ease: "none", scrollTrigger: outer });
-  });
-}
 
 /* How it works: numbers go line-strong -> fg as each column enters, staggered. */
 if (!reduced) {
@@ -223,7 +186,7 @@ if (!reduced) {
       trigger: step,
       start: "top 80%",
       once: true,
-      onEnter: () => gsap.to(num, { color: "#ececef", duration: 0.9, ease: "power3.out", delay: wide ? i * 0.18 : 0 }),
+      onEnter: () => gsap.to(num, { color: cssVar("--fg"), duration: 0.9, ease: "power3.out", delay: wide ? i * 0.18 : 0 }),
     });
   });
 }

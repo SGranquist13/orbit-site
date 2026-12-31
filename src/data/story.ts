@@ -1,7 +1,5 @@
-// The pinned product story, shared by the home page and /features so the two cannot drift.
-// Tags follow the v0.4.0 release: untagged = available, "Preview" = shipped in 0.4.0 as a preview,
-// "Coming soon" = built after 0.4.0 and not released yet. `shot` is a file in src/assets/raw;
-// planned shots that do not exist yet render as a placeholder (see "Shot list" in FEATURES-AUDIT.md).
+// The pinned product story on the home page. Tags follow FEATURES.md for v0.5.0: untagged = Available,
+// "Preview" = built and usable, still being validated. `shot` is a file in src/assets/raw.
 import type { Tag } from "./features";
 
 export interface StoryItem {
@@ -16,53 +14,53 @@ export interface StoryItem {
 export const story: StoryItem[] = [
   {
     title: "One task, one worktree.",
-    body: "Start a workspace and Orbit cuts a fresh branch and worktree for it. Claude Code and Codex run side by side in their own checkouts, with live diff stats in the sidebar. Remote workspaces on an SSH host or in Docker are coming soon.",
+    body: "Start a chat and Orbit cuts a fresh branch and worktree for it. Claude Code and Codex run side by side in their own checkouts, with what needs you listed first in the sidebar.",
     kbd: ["Ctrl N"],
-    shot: "orbit-dark-workspace.png",
-    alt: "Orbit workspace with the fleet listed in the sidebar and live diff stats.",
+    shot: "orbit-workspace.png",
+    alt: "A chat in Orbit, with other chats grouped in the sidebar by whether they need you, are working or are recent.",
+  },
+  {
+    title: "Approve the plan first.",
+    body: "Agent Toolbox writes a plan and waits. After you approve it, an agent makes the change in its own worktree, Orbit runs your tests and read-only reviewers check the diff.",
+    kbd: [],
+    shot: "orbit-plan.png",
+    alt: "Agent Toolbox with a plan ready to read and an Implement plan button.",
+    tag: "Preview",
   },
   {
     title: "See the whole fleet.",
-    body: "A fleet board shows every workspace at once, with bulk actions on several of them. A conflict forecast proposes a merge order, and a workspace can wait to start until another one lands.",
-    kbd: ["Alt 8"],
-    shot: "orbit-dark-fleet-board.png",
-    alt: "Orbit's fleet board with several workspaces selected, a bulk action bar and conflict forecast badges.",
-    tag: "Coming soon",
+    body: "Mission control puts approvals and failures first, then what is running, what is ready for review and what is queued.",
+    kbd: ["Alt 4", "Alt 8"],
+    shot: "orbit-mission-control.png",
+    alt: "Mission control with requests, running agents, finished work and a backlog.",
+    tag: "Preview",
   },
   {
     title: "Only what needs you.",
-    body: "The inbox collects every agent that asked a question, failed, or finished, plus any pull request with red checks. Suggested replies are one keystroke away. Approvals for risky agent actions are coming soon.",
+    body: "The Inbox collects every agent that asked a question, failed or finished, plus pull requests with failing checks. The new mail-style layout, with one line per chat, is in Preview.",
     kbd: ["Alt 1", "J", "K", "E", "S"],
-    shot: "orbit-dark-inbox.png",
-    alt: "Orbit inbox listing agents that asked, failed, or finished.",
+    shot: "orbit-inbox.png",
+    alt: "The Inbox listing chats that need you and chats that finished.",
   },
   {
-    title: "Give it a goal.",
-    body: "Goal mode keeps an agent going until its acceptance checks pass, within a budget, and stops when it is stuck. The orchestrator splits one prompt into parts on Claude and Codex in parallel, cross-reviewed and merged into a lead workspace.",
+    title: "Say what agents may do.",
+    body: "Risky actions an agent forwards wait in the Inbox for your answer. New installs also choose an access level before the first agent starts (Preview).",
     kbd: [],
-    shot: "orbit-dark-goal-orchestrator.png",
-    alt: "Orbit's goal card with acceptance checks beside the orchestrator's plan card assigning parts to Claude and Codex.",
-    tag: "Coming soon",
-  },
-  {
-    title: "Watch it write, then review it.",
-    body: "Open Code view on any workspace and the editor follows the agent, flashing each edit, with an Activity timeline for every turn. Review (Preview) puts your agents' changes and your team's pull requests in one queue. Turn-by-turn time travel is coming soon.",
-    kbd: ["Alt 2", "Alt 6"],
-    shot: "orbit-dark-code-watch.png",
-    alt: "Orbit Code view following an agent, with flashed edits and the Activity timeline.",
+    shot: "orbit-approval.png",
+    alt: "An agent asking whether it can run a publish command, with Allow and Don't allow buttons.",
   },
   {
     title: "From fix to merge.",
-    body: "Ship shows the draft PR, check status, review state, and every changed file. Fix CI and Address comments hand the failure straight back to the agent. Auto-addressed review comments, stacked PRs and a release helper are coming soon.",
+    body: "Ship shows the draft PR, check status, review state and changed files. Fix checks and Address comments hand the work back to the agent.",
     kbd: ["Ctrl Shift G"],
-    shot: "orbit-dark-ship.png",
-    alt: "Orbit Ship panel with the draft pull request, checks and changed files.",
+    shot: "orbit-ship.png",
+    alt: "The Ship panel with a failing check, a Fix checks button and the changed files.",
   },
   {
-    title: "It remembers, and works while you sleep.",
-    body: "Routines send a message on a schedule, and Simplify tidies code one checked refactor at a time. Teammates take hand-offs and report back. Memory notes every agent reads, and a hand-off brief when a session restarts, are coming soon.",
+    title: "It works on a schedule.",
+    body: "Routines send a message on a schedule, and Simplify tidies code one checked refactor at a time.",
     kbd: ["Alt 3"],
-    shot: "orbit-dark-memory.png",
-    alt: "Orbit's Memory view with a suggested note waiting for approval.",
+    shot: "orbit-routines.png",
+    alt: "The Routines page with five routines switched on.",
   },
 ];

@@ -3,15 +3,20 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 :root {
-  --bg: #050506; --panel: #0b0b0d; --raised: #121215; --line: #1f1f24; --line-strong: #34343b;
-  --fg: #ececef; --dim: #a2a2aa; --mute: #63636c;
-  --run: #f2b53a; --ok: #3fd88a; --bad: #ff5468; --info: #72a2ff; --merged: #b28cff;
-  --paper: #f3f3f1; --ink: #111113;
-  --hard: 4px 4px 0 0 #000, 4px 4px 0 1px var(--line-strong);
-  --hard-sm: 2px 2px 0 0 #000, 2px 2px 0 1px var(--line-strong);
-  --pop: 0 40px 120px -20px rgb(0 0 0 / .9), 0 0 0 1px var(--line-strong);
+  /* Dark neutral greys with light ink. Hue only ever means something (the app's dark-theme status colours). */
+  --bg: #0b0b0d; --bg-low: #070708; --bg-high: #121214;
+  --panel: #151518; --raised: #19191c; --line: #27272b; --line-strong: #45454b;
+  --fg: #ededee; --dim: #cfcfd2; --mute: #b4b4b8;
+  --run: #8fb8ff; --ok: #60d9a0; --bad: #ff8793; --info: #94baff; --merged: #c2a5ff;
+  --paper: #ededee; --ink: #19191b;
+  /* The black hole's core, and the dithered glows behind it. */
+  --core: #101012; --field-lo: #333337; --field-hi: #55555a;
+  --shadow-ink: #101012;
+  --hard: 4px 4px 0 0 var(--shadow-ink), 4px 4px 0 1px var(--line-strong);
+  --hard-sm: 2px 2px 0 0 var(--shadow-ink), 2px 2px 0 1px var(--line-strong);
+  --pop: 0 34px 90px -24px rgb(0 0 0 / .65), 0 0 0 1px var(--line-strong);
 
-  --r-card: 14px; --r-control: 10px; --r-kbd: 4px; --r-phone: 44px;
+  --r-card: 14px; --r-control: 10px; --r-kbd: 4px;
   --gutter: 24px;
   --section-y: 160px;
   /* Layout widths and type ceilings grow on large displays (see the media queries below). */
@@ -23,6 +28,9 @@
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
+/* What follows the near-black page: the black hole's core, its glow and the button shadow.
+   Kept in their own block so they override the values above. */
+:root { --core: #000000; --field-lo: #1d1d21; --field-hi: #424248; --shadow-ink: #000000; }
 @media (min-width: 1600px) {
   :root { --container: 1400px; --container-wide: 1560px; --display-max: 96px; --h2-max: 64px; --lead-max: 21px; --section-y: 184px; --statement-max: 56px; }
 }
@@ -41,7 +49,7 @@
   --color-paper: var(--paper); --color-ink: var(--ink);
   --font-sans: var(--font-sans); --font-mono: var(--font-mono);
   --shadow-hard: var(--hard); --shadow-hard-sm: var(--hard-sm); --shadow-pop: var(--pop);
-  --radius-card: 14px; --radius-control: 10px; --radius-kbd: 4px; --radius-phone: 44px;
+  --radius-card: 14px; --radius-control: 10px; --radius-kbd: 4px;
 }
 
 html { background: var(--bg); color-scheme: dark; -webkit-text-size-adjust: 100%; }
@@ -61,6 +69,9 @@ a { color: inherit; text-decoration: none; }
 .container { width: 100%; max-width: calc(var(--container) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
 .container-wide { width: 100%; max-width: calc(var(--container-wide) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: var(--section-y); position: relative; }
+/* Bands a step apart. Redefining --bg keeps frames and reveals in step with their section. */
+#review, #cta, .marquee, .footer { --bg: var(--bg-low); background: var(--bg); }
+#features, #voice, #areas { --bg: var(--bg-high); background: var(--bg); }
 
 .display { font-size: clamp(44px, 6.2vw, var(--display-max)); font-weight: 560; letter-spacing: -0.04em; line-height: 1; color: var(--fg); margin: 0; text-wrap: balance; }
 .h2 { font-size: clamp(34px, 4.2vw, var(--h2-max)); font-weight: 540; letter-spacing: -0.035em; line-height: 1.05; color: var(--fg); margin: 0; text-wrap: balance; }
@@ -94,8 +105,8 @@ a { color: inherit; text-decoration: none; }
 .btn svg { flex: none; }
 .btn-sm { height: 36px; padding: 0 14px; font-size: 14px; }
 .btn-primary { background: var(--fg); color: var(--bg); box-shadow: var(--hard); border: 0; }
-.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 #000, 5px 5px 0 1px var(--line-strong); }
-.btn-primary:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 #000, 0 0 0 0 var(--line-strong); transition-duration: .05s; }
+.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--shadow-ink); }
+.btn-primary:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--shadow-ink); transition-duration: .05s; }
 .btn-secondary { background: transparent; color: var(--fg); border: 1px solid var(--line-strong); }
 .btn-secondary:hover { background: var(--raised); border-color: var(--mute); }
 .btn-secondary:active { transform: translate(1px, 1px); }

@@ -11,13 +11,12 @@
   --paper: #ededee; --ink: #19191b;
   /* The black hole's core, and the dithered glows behind it. */
   --core: #101012; --field-lo: #333337; --field-hi: #55555a;
-  --device: #101012; --device-screen: #050506;
   --shadow-ink: #101012;
   --hard: 4px 4px 0 0 var(--shadow-ink), 4px 4px 0 1px var(--line-strong);
   --hard-sm: 2px 2px 0 0 var(--shadow-ink), 2px 2px 0 1px var(--line-strong);
   --pop: 0 34px 90px -24px rgb(0 0 0 / .65), 0 0 0 1px var(--line-strong);
 
-  --r-card: 14px; --r-control: 10px; --r-kbd: 4px; --r-phone: 44px;
+  --r-card: 14px; --r-control: 10px; --r-kbd: 4px;
   --gutter: 24px;
   --section-y: 160px;
   /* Layout widths and type ceilings grow on large displays (see the media queries below). */
@@ -47,7 +46,7 @@
   --color-paper: var(--paper); --color-ink: var(--ink);
   --font-sans: var(--font-sans); --font-mono: var(--font-mono);
   --shadow-hard: var(--hard); --shadow-hard-sm: var(--hard-sm); --shadow-pop: var(--pop);
-  --radius-card: 14px; --radius-control: 10px; --radius-kbd: 4px; --radius-phone: 44px;
+  --radius-card: 14px; --radius-control: 10px; --radius-kbd: 4px;
 }
 
 html { background: var(--bg); color-scheme: dark; -webkit-text-size-adjust: 100%; }
@@ -68,7 +67,7 @@ a { color: inherit; text-decoration: none; }
 .container-wide { width: 100%; max-width: calc(var(--container-wide) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: var(--section-y); position: relative; }
 /* Bands a step apart. Redefining --bg keeps frames and reveals in step with their section. */
-#review, #mobile, #cta, .marquee, .footer { --bg: var(--bg-low); background: var(--bg); }
+#review, #cta, .marquee, .footer { --bg: var(--bg-low); background: var(--bg); }
 #features, #voice, #areas { --bg: var(--bg-high); background: var(--bg); }
 
 .display { font-size: clamp(44px, 6.2vw, var(--display-max)); font-weight: 560; letter-spacing: -0.04em; line-height: 1; color: var(--fg); margin: 0; text-wrap: balance; }

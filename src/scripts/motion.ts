@@ -64,19 +64,6 @@ if (!reduced) {
         scrollTrigger: { trigger: win, start: "top 95%", end: "center center", scrub: 0.6 },
       },
     );
-    const phone = document.querySelector<HTMLElement>("[data-hero-phone]");
-    if (phone) {
-      gsap.fromTo(
-        phone,
-        { y: 40, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: { trigger: win, start: "top 70%", end: "center center", scrub: 0.6 },
-        },
-      );
-    }
   }
 
   /* Dither field parallax at 0.5x (moves at half the scroll speed). */
@@ -188,29 +175,6 @@ document.querySelectorAll<HTMLElement>("[data-why-row]").forEach((row) => {
   if (after) gsap.fromTo(after, { opacity: 0.8, x: 12 }, { opacity: 1, x: 0, ease: "none", scrollTrigger: st });
   if (pxA) gsap.fromTo(pxA, { backgroundColor: cssVar("--line-strong") }, { backgroundColor: cssVar("--ok"), ease: "none", scrollTrigger: st });
 });
-
-/* 7. Mobile phone fan: phones start stacked behind the centre one and fan out as the section enters.
-   Inner pair first, the outer pair (wide screens only) follows a beat later; the centre rises. */
-const fan = document.querySelector<HTMLElement>("[data-fan]");
-if (fan && !reduced) {
-  const mq = gsap.matchMedia();
-  const inner = (st: ScrollTrigger.Vars) => {
-    gsap.fromTo(".fan-left", { xPercent: 0, y: 0, rotate: 0, scale: 1 }, { xPercent: -58, y: 12, rotate: -5, scale: 0.94, ease: "none", scrollTrigger: st });
-    gsap.fromTo(".fan-right", { xPercent: 0, y: 0, rotate: 0, scale: 1 }, { xPercent: 58, y: 12, rotate: 5, scale: 0.94, ease: "none", scrollTrigger: st });
-    gsap.fromTo(".fan-center", { y: 0 }, { y: -24, ease: "none", scrollTrigger: st });
-  };
-  mq.add("(min-width: 640px) and (max-width: 1099px)", () => {
-    gsap.set(".fan-phone", { clearProps: "transform" });
-    inner({ trigger: fan, start: "top 80%", end: "center 55%", scrub: 0.6 });
-  });
-  mq.add("(min-width: 1100px)", () => {
-    gsap.set(".fan-phone", { clearProps: "transform" });
-    inner({ trigger: fan, start: "top 80%", end: "center 60%", scrub: 0.6 });
-    const outer = { trigger: fan, start: "top 70%", end: "center 50%", scrub: 0.6 };
-    gsap.fromTo(".fan-outer-left", { xPercent: -58, y: 12, rotate: -5, scale: 0.94 }, { xPercent: -106, y: 40, rotate: -9, scale: 0.86, ease: "none", scrollTrigger: outer });
-    gsap.fromTo(".fan-outer-right", { xPercent: 58, y: 12, rotate: 5, scale: 0.94 }, { xPercent: 106, y: 40, rotate: 9, scale: 0.86, ease: "none", scrollTrigger: outer });
-  });
-}
 
 /* How it works: numbers go line-strong -> fg as each column enters, staggered. */
 if (!reduced) {

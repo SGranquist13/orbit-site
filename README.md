@@ -1,6 +1,6 @@
 # Orbit marketing site
 
-Public product preview for Orbit desktop and Orbit Mobile. The site describes Orbit desktop v0.5.0. Merge site changes for a release only after that release is published. The mobile app remains in development.
+Public product preview for Orbit desktop. The site describes Orbit desktop v0.5.0. Merge site changes for a release only after that release is published.
 
 ## Develop
 

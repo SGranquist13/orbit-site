@@ -1,5 +1,5 @@
-// What Orbit and Orbit Mobile do, grouped into chapters for /features and the home page index.
-// Source of truth: the desktop app's FEATURES.md (and ide_mobile/FEATURES.md for the phone).
+// What Orbit does, grouped into chapters for /features and the home page index.
+// Source of truth: the desktop app's FEATURES.md.
 // Only built features belong here. Planned items and ideas stay out.
 //
 // Tags follow FEATURES.md for v0.5.0:
@@ -7,7 +7,7 @@
 //   "Preview" = built and usable, still being validated
 //
 // media.shot is a file in src/assets/raw/. crop is the region to show, as percentages of the
-// 2560x1600 (desktop) or 1170x2532 (phone) capture: [left, top, width, height].
+// 2560x1600 (desktop) capture: [left, top, width, height].
 
 export type Tag = "Preview";
 
@@ -22,7 +22,7 @@ export interface Chapter {
   id: string;
   title: string;
   lead: string;
-  media: { shot: string; crop?: [number, number, number, number]; alt: string; phone?: string };
+  media: { shot: string; crop?: [number, number, number, number]; alt: string };
   features: Feature[];
 }
 
@@ -295,19 +295,6 @@ export const chapters: Chapter[] = [
       { title: "Connection and tasks", body: "See status and installed models, test, and choose per task.", tag: "Preview" },
       { title: "Names from your first prompt", body: "Off by default.", tag: "Preview" },
       { title: "Agents on local models", body: "Experimental. Works best with larger, tool-capable models.", tag: "Preview" },
-    ],
-  },
-  {
-    id: "mobile",
-    title: "Orbit Mobile",
-    lead: "The fleet, in your pocket. The iPhone app isn't publicly released yet; the desktop side is in Preview.",
-    media: { shot: "mobile-workspaces.png", phone: "mobile-activity.png", alt: "Orbit Mobile's workspaces dashboard and a workspace's activity timeline" },
-    features: [
-      { title: "Pair with a QR code", body: "Scan the code in Orbit's settings.", tag: "Preview" },
-      { title: "End-to-end encrypted", body: "Messages are encrypted after the pairing handshake.", tag: "Preview" },
-      { title: "Live transcripts", body: "Follow every workspace, with file edits as hunks.", tag: "Preview" },
-      { title: "Send and stop", body: "Answer an agent or interrupt a turn.", tag: "Preview" },
-      { title: "Push when a turn finishes", body: "The notification carries the name and status only.", tag: "Preview" },
     ],
   },
   {

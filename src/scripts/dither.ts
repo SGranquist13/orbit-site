@@ -38,8 +38,8 @@ function paintField(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const img = ctx.createImageData(w, h);
-  const lo = hex(cssVar("--field-lo", "#d3d3d0"));
-  const hi = hex(cssVar("--field-hi", "#a9aaa7"));
+  const lo = hex(cssVar("--field-lo", "#3b3b3f"));
+  const hi = hex(cssVar("--field-hi", "#5d5d63"));
   const horizon = canvas.dataset.variant === "horizon";
   // Horizon: a large circle whose rim rises from the bottom. Bright limb, atmosphere above, dim surface below.
   const R = w * 0.95;
@@ -105,7 +105,7 @@ export function initDitherReveals(reduced: boolean) {
     canvas.height = h;
     const ctx = canvas.getContext("2d")!;
     const img = ctx.createImageData(w, h);
-    const [r, g, b] = hex(cssVar("--bg", "#e7e7e5", host));
+    const [r, g, b] = hex(cssVar("--bg", "#2a2a2c", host));
     const draw = (p: number) => {
       const limit = p * 64;
       for (let y = 0; y < h; y++) {

@@ -4,8 +4,8 @@
 
 :root {
   /* Dark neutral greys with light ink. Hue only ever means something (the app's dark-theme status colours). */
-  --bg: #222224; --bg-low: #1c1c1e; --bg-high: #29292b;
-  --panel: #2c2c2f; --raised: #313134; --line: #3f3f43; --line-strong: #5a5a5f;
+  --bg: #0b0b0d; --bg-low: #070708; --bg-high: #121214;
+  --panel: #151518; --raised: #19191c; --line: #27272b; --line-strong: #45454b;
   --fg: #ededee; --dim: #cfcfd2; --mute: #b4b4b8;
   --run: #8fb8ff; --ok: #60d9a0; --bad: #ff8793; --info: #94baff; --merged: #c2a5ff;
   --paper: #ededee; --ink: #19191b;
@@ -28,6 +28,9 @@
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
+/* What follows the near-black page: the black hole's core, its glow and the button shadow.
+   Kept in their own block so they override the values above. */
+:root { --core: #000000; --field-lo: #1d1d21; --field-hi: #424248; --shadow-ink: #000000; }
 @media (min-width: 1600px) {
   :root { --container: 1400px; --container-wide: 1560px; --display-max: 96px; --h2-max: 64px; --lead-max: 21px; --section-y: 184px; --statement-max: 56px; }
 }

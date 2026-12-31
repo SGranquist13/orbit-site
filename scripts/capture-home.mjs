@@ -2,12 +2,14 @@
 // Start the mock in the app repo (bunx vite --port 1556 --strictPort), then:
 //   node scripts/capture-home.mjs && python scripts/build-home-shots.py
 import { chromium } from "playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const BASE = process.env.ORBIT_URL ?? "http://localhost:1556/";
 const OUT = "media/home";
 mkdirSync(OUT, { recursive: true });
-const boxes = {};
+// Name jobs to redo only those: node scripts/capture-home.mjs approval
+const only = process.argv.slice(2);
+const boxes = only.length && existsSync(`${OUT}/boxes.json`) ? JSON.parse(readFileSync(`${OUT}/boxes.json`, "utf8")) : {};
 const wait = (p, ms) => p.waitForTimeout(ms);
 const press = async (p, k) => { await p.keyboard.press(k); await wait(p, 600); };
 
@@ -22,6 +24,11 @@ async function open(query, width, height) {
     localStorage.setItem("theme", "dark");
     const every = window.setInterval.bind(window);
     window.setInterval = (f, ms, ...r) => (ms === 12000 ? 0 : every(f, ms, ...r));
+  });
+  // The mock signs its own replies; leave that note out of the pictures.
+  await p.route("**/lib/mock.ts*", async (route) => {
+    const r = await route.fetch();
+    await route.fulfill({ response: r, body: (await r.text()).replaceAll(" This is a mock reply.", "") });
   });
   await p.goto(BASE + query);
   await wait(p, 3000);
@@ -206,6 +213,6 @@ const jobs = {
   },
 };
 
-await Promise.all(Object.entries(jobs).map(([name, job]) => job().then(() => console.log("ok", name), (e) => console.log("FAILED", name, e.message.split("\n")[0]))));
+await Promise.all(Object.entries(jobs).filter(([name]) => !only.length || only.includes(name)).map(([name, job]) => job().then(() => console.log("ok", name), (e) => console.log("FAILED", name, e.message.split("\n")[0]))));
 writeFileSync(`${OUT}/boxes.json`, JSON.stringify(boxes, null, 1));
 await browser.close();

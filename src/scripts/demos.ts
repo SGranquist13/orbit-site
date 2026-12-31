@@ -11,15 +11,17 @@ const show = (i: number): Step => ["frame", i];
 const click: Step = ["click"];
 
 const SCRIPTS: Record<string, Step[]> = {
-  hero: [hold(500), to("input", 1100), click, show(1), hold(450), show(2), hold(380), show(3), hold(380), show(4), hold(450), to("send", 900), show(5), hold(350), click, show(6), hold(1900), show(7), hold(700)],
-  toolbox: [hold(800), to("go", 1200), show(1), hold(450), click, show(2), hold(1200), show(3), hold(1200), show(4), hold(1400), show(5), hold(900)],
-  record: [hold(500), to("plan", 900), hold(550), to("tested", 350), hold(450), to("reviewed", 350), hold(450), to("decisions", 350), hold(550), to("copy", 900), show(1), hold(400), click, show(2), hold(1600)],
-  approval: [hold(1500), to("allow", 1300), show(1), hold(800), click, show(2), hold(2600)],
+  hero: [hold(500), to("input", 1100), click, show(1), hold(450), show(2), hold(380), show(3), hold(380), show(4), hold(450), to("send", 900), show(5), hold(350), click, show(6), hold(350), to("aside", 900), hold(650), show(7), hold(700)],
+  toolbox: [hold(800), to("go", 1200), show(1), hold(450), click, show(2), hold(300), to("aside", 900), show(3), hold(1200), show(4), hold(1400), show(5), hold(900)],
+  record: [hold(500), to("plan", 900), hold(550), to("tested", 350), hold(450), to("reviewed", 350), hold(450), to("decisions", 350), hold(550), to("copy", 900), show(1), hold(400), click, show(2), hold(700), to("aside", 900), hold(400)],
+  approval: [hold(1500), to("allow", 1300), show(1), hold(800), click, show(2), hold(300), to("aside", 900), hold(1500)],
 };
 const PLAYS = 2;
 const REST = 3000;
 const KEY = "orbit-demos";
 const START = [0.74, 0.82];
+/** Where the pointer goes after a click, clear of the text. */
+const ASIDE = [0.94, 0.78];
 
 type Variant = { frames: { src: string; srcset: string }[]; points: Record<string, number[]> };
 
@@ -101,7 +103,7 @@ class Demo {
       else if (s[0] === "click") clicked = at;
       else if (s[0] === "wait") at += s[1];
       else {
-        const goal = points[s[1]];
+        const goal = points[s[1]] ?? ASIDE;
         const k = ease(Math.min(1, (this.t - at) / s[2]));
         // A gentle arc: the path bows a little to one side of the straight line.
         const bow = Math.sin(Math.PI * k) * 0.09;

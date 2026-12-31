@@ -4,15 +4,15 @@
 
 :root {
   /* Dark neutral greys with light ink. Hue only ever means something (the app's dark-theme status colours). */
-  --bg: #2a2a2c; --bg-low: #232325; --bg-high: #323235;
-  --panel: #353538; --raised: #3a3a3d; --line: #47474b; --line-strong: #626267;
+  --bg: #222224; --bg-low: #1c1c1e; --bg-high: #29292b;
+  --panel: #2c2c2f; --raised: #313134; --line: #3f3f43; --line-strong: #5a5a5f;
   --fg: #ededee; --dim: #cfcfd2; --mute: #b4b4b8;
   --run: #8fb8ff; --ok: #60d9a0; --bad: #ff8793; --info: #94baff; --merged: #c2a5ff;
   --paper: #ededee; --ink: #19191b;
   /* The black hole's core, and the dithered glows behind it. */
-  --core: #161618; --field-lo: #3b3b3f; --field-hi: #5d5d63;
-  --device: #161618; --device-screen: #050506;
-  --shadow-ink: #161618;
+  --core: #101012; --field-lo: #333337; --field-hi: #55555a;
+  --device: #101012; --device-screen: #050506;
+  --shadow-ink: #101012;
   --hard: 4px 4px 0 0 var(--shadow-ink), 4px 4px 0 1px var(--line-strong);
   --hard-sm: 2px 2px 0 0 var(--shadow-ink), 2px 2px 0 1px var(--line-strong);
   --pop: 0 34px 90px -24px rgb(0 0 0 / .65), 0 0 0 1px var(--line-strong);

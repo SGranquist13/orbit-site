@@ -1,11 +1,9 @@
 ---
-/** One picture of the app, cut by scripts/build-home-shots.py. With `demo`, it also carries what
-    scripts/demos.ts needs: the later frames and where the pointer goes. Without JavaScript it is
-    just the first frame. */
+/** One picture of the app, cut by scripts/build-home-shots.py. With `demo`, its recording
+    (scripts/record-small.mjs) plays over it; see scripts/demo-video.ts. */
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import shots from "../data/home-shots.json";
-import boxes from "../data/home-boxes.json";
 
 interface Props { name: keyof typeof shots; alt: string; sizes: string; demo?: boolean; eager?: boolean }
 const { name, alt, sizes, demo = false, eager = false } = Astro.props;
@@ -28,40 +26,16 @@ const still = await set(0, "d", "webp");
 const ratio = (v: string) => `${file(0, v).width}/${file(0, v).height}`;
 const style = variants.map((v) => `--ar${v === "d" ? "" : `-${v}`}:${ratio(v)}`).join(";");
 
-// Named points on a control, as [name, box, x, y] with x and y as fractions of the box.
-const points: Record<string, [string, keyof typeof boxes, number, number][]> = {
-  toolbox: [["go", "toolbox-go", 0.62, 0.55]],
-  approval: [["allow", "approval-allow", 0.55, 0.55]],
-  record: [["plan", "record-Plan", 0.5, 0.6], ["tested", "record-Tested", 0.6, 0.6], ["reviewed", "record-Reviewed", 0.8, 0.6], ["decisions", "record-Decisions", 0.8, 0.6], ["copy", "record-copy", 0.82, 0.55]],
-};
-
-let data: string | undefined;
-if (demo) {
-  const out: Record<string, { frames: { src: string; srcset: string }[]; points: Record<string, number[]> } | null> = {};
-  for (const v of variants) {
-    const [cx, cy, cw, ch] = (boxes as unknown as Record<string, number[]>)[`${name}-${v}`];
-    const at = v === "s" && spec.sFrames ? {} : Object.fromEntries(points[name].map(([key, box, fx, fy]) => {
-      const b = boxes[box] as { x: number; y: number; width: number; height: number };
-      return [key, [+((b.x + b.width * fx - cx) / cw).toFixed(4), +((b.y + b.height * fy - cy) / ch).toFixed(4)]];
-    }));
-    // Its own still, or a crop too tight to hold every control the pointer visits: no demo.
-    if ((v === "s" && spec.sFrames) || Object.values(at).some((xy) => xy.some((n) => n < 0 || n > 1))) { out[v] = null; continue; }
-    const frames = [];
-    for (let i = 1; i < spec.frames.length; i++) {
-      const img = await set(i, v, "webp");
-      frames.push({ src: img.src, srcset: img.srcSet.attribute });
-    }
-    out[v] = { frames, points: at };
-  }
-  data = JSON.stringify(out);
-}
+const videos = import.meta.glob<{ default: string }>("../assets/video/*.mp4", { eager: true, query: "?url" });
+const video = (suffix = "") => videos[`../assets/video/${name}${suffix}.mp4`]?.default;
 ---
 
-<div class="media" style={style} data-demo={demo ? name : undefined} data-demo-set={data} data-sizes={demo ? sizes : undefined}>
+<div class="media" style={style}>
   <picture>
     {sources.map((s) => <source media={s.media} type={s.type} srcset={s.srcset} sizes={sizes} />)}
     <img src={still.src} alt={alt} width={file(0, "d").width} height={file(0, "d").height} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding="async" />
   </picture>
+  {demo && <video data-src={video()} data-phone={video("-s")} muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>}
 </div>
 
 <style is:global>
@@ -71,14 +45,9 @@ if (demo) {
   @media (max-width: 1023px) { .media { aspect-ratio: var(--ar-m, var(--ar)); } }
   @media (max-width: 639px) { .media { aspect-ratio: var(--ar-s, var(--ar-m, var(--ar))); } }
 
-  /* The demo layer: later frames fade over the first, then the pointer and its click ring. */
-  .media .frame { position: absolute; inset: 0; opacity: 0; transition: opacity .16s linear; }
-  .media .frame.on { opacity: 1; }
-  .demo-pointer, .demo-ring { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
-  .demo-pointer { width: 22px; height: 26px; margin: -2px 0 0 -2px; transform-origin: 2px 2px; opacity: 0; transition: opacity .2s; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .55)); }
-  .demo-pointer.on { opacity: 1; }
-  .demo-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid var(--fg); border-radius: 50%; opacity: 0; }
-  @media (min-width: 1550px) { .demo-pointer { width: 27px; height: 32px; } .demo-ring { width: 42px; height: 42px; margin: -21px 0 0 -21px; } }
+  /* A recording over its still, shown once it is really playing. */
+  .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; opacity: 0; transition: opacity .25s; }
+  .media video.on { opacity: 1; }
 
   .demo-toggle {
     grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 7px; height: 28px; margin-right: -6px; padding: 0 8px;

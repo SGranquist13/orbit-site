@@ -1,7 +1,7 @@
 ---
-/** The home page's video: one task in Orbit from start to ship, recorded by scripts/record-demo.mjs.
+/** The home page's video: one small change in Orbit, from the task to the merge, recorded by scripts/record-demo.mjs.
     It plays once, silently, when the whole window is in view. The steps above it jump to their part.
-    Phones get a still and open the video full screen. Without JavaScript it has the browser's controls. */
+    Phones get a still and open the video full screen. Without JavaScript there is a link to the file. */
 import { getImage } from "astro:assets";
 import Win from "./Win.astro";
 import Media from "./Media.astro";
@@ -12,8 +12,8 @@ import data from "../data/demo-video.json";
 const { class: className = "" } = Astro.props as { class?: string };
 const still = await getImage({ src: poster, width: 1680, format: "webp", quality: 80 });
 const names: Record<keyof typeof data.marks, string> = {
-  task: "Describe the task", work: "The agent works", check: "Orbit runs your check",
-  review: "Reviewer checks it", changes: "Look at the changes", ship: "Ship it",
+  task: "Describe the task", build: "The agent builds it", pr: "Open a pull request",
+  review: "Review the code", fix: "The agent fixes it", merge: "Check and merge",
 };
 const steps = Object.entries(data.marks).map(([key, at]) => ({ at, name: names[key as keyof typeof names] }));
 const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length % 60)).padStart(2, "0")}`;
@@ -24,16 +24,12 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
     {steps.map((s, i) => <li><button type="button" data-at={s.at}><span class="n">{i + 1}</span>{s.name}<i aria-hidden="true"></i></button></li>)}
   </ol>
   <div class="dv-screen">
-    <video src={video} poster={still.src} width="2000" height="1000" muted playsinline controls preload="none" aria-label="Silent screen recording of Orbit with sample data. A task is typed and started, the agent edits two files, and Orbit’s own check passes. The chat switches to the read-only Reviewer role, which reports one low finding. The changes are looked through, then shipped as a draft pull request."></video>
-    <div class="dv-still"><Media name="hero-phone" eager sizes="94vw" alt="A chat in Orbit: the agent’s answer, and Orbit’s own check passed." /></div>
-    <button type="button" class="dv-play" hidden><svg viewBox="0 0 8 9" aria-hidden="true"><path d="M0 0l8 4.5L0 9z" /></svg><span><b>Watch one task, start to ship</b> {clock}</span></button>
+    <video data-src={video} poster={still.src} width="2240" height="1260" muted playsinline preload="none" aria-label="Silent screen recording of Orbit with sample data. A developer asks for a way to resend expired invites. The agent builds it, Orbit’s own check passes, and a pull request opens. The developer reads the four files in Orbit’s review, and comments that the change would list the same person twice. The agent fixes that, pushes and replies on the comment. The developer looks at only what changed since the review, then merges."></video>
+    <noscript><a class="dv-plain" href={video}>Watch one task, start to merge</a></noscript>
+    <div class="dv-still"><Media name="hero-phone" eager sizes="94vw" alt="Orbit’s Ship panel: the pull request is ready to merge and 7 checks passed." /></div>
+    <button type="button" class="dv-play" hidden><svg viewBox="0 0 8 9" aria-hidden="true"><path d="M0 0l8 4.5L0 9z" /></svg><span><b>Watch one task, start to merge</b> {clock}</span></button>
   </div>
 </Win>
-
-<script>
-  import { initDemoVideo } from "../scripts/demo-video";
-  initDemoVideo();
-</script>
 
 <style is:global>
   .dv-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
@@ -43,9 +39,10 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
   .dv-steps button:hover, .dv-steps button[aria-current] { color: var(--fg); }
   .dv-steps i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--fg); transform: scaleX(var(--p, 0)); transform-origin: left; }
   .dv-screen { position: relative; }
-  .dv-screen video { display: block; width: 100%; height: auto; aspect-ratio: 2; background: var(--app); }
+  .dv-screen video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--app); }
   .dv-still { display: none; }
   .dv-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 20px; white-space: nowrap; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--r); color: var(--dim); font-size: 15px; cursor: pointer; box-shadow: 0 10px 30px rgb(0 0 0 / .5); }
+  .dv-plain { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 20px; background: var(--raised); border: 1px solid var(--line-strong); color: var(--fg); }
   .dv-play[hidden] { display: none; }
   .dv-play:hover { border-color: var(--quiet); }
   .dv-play b { font-weight: 500; color: var(--fg); }

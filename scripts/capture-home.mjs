@@ -80,41 +80,6 @@ const card = async (p, heading, name) => {
 };
 
 const jobs = {
-  // The hero's story: a new chat, one task, the agent's answer, Orbit's check run, then Ship.
-  async hero() {
-    const p = await open("?seed=launch&ws=w3", 1200, 600, story);
-    await press(p, "Control+n");
-    await wait(p, 800);
-    const input = p.getByPlaceholder("Describe the task in your own words");
-    await snap(p, "hero-0");
-    await box(input, "hero-input");
-    await input.click();
-    await p.keyboard.type("Invite links expire after an hour.");
-    await snap(p, "hero-1");
-    await p.keyboard.type(" Make it seven days.");
-    const start = p.getByRole("button", { name: "Start", exact: true });
-    await box(start, "hero-start");
-    await snap(p, "hero-2", start);
-    await start.click();
-    await wait(p, 1000);
-    await snap(p, "hero-3");
-    await p.locator('[data-checks="running"]').waitFor({ timeout: 20000 });
-    await snap(p, "hero-4");
-    await p.locator('[data-checks="passed"]').waitFor({ timeout: 20000 });
-    await wait(p, 600);
-    const ship = p.getByRole("button", { name: /^Ship/ }).first();
-    await box(ship, "hero-ship");
-    await snap(p, "hero-5");
-    await ship.click();
-    await wait(p, 900);
-    const go = p.getByRole("button", { name: /Ship: commit/ });
-    await box(go, "hero-go");
-    await snap(p, "hero-6");
-    await snap(p, "hero-7", go);
-    await go.click();
-    await wait(p, 8000);
-    await snap(p, "hero-8");
-  },
   // The phone's still: the same state at the app's smallest width, where the chat wraps narrowly.
   async heroPhone() {
     const p = await open("?seed=launch&ws=w3", 960, 640, story);

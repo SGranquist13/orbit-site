@@ -30,7 +30,6 @@ const style = variants.map((v) => `--ar${v === "d" ? "" : `-${v}`}:${ratio(v)}`)
 
 // Named points on a control, as [name, box, x, y] with x and y as fractions of the box.
 const points: Record<string, [string, keyof typeof boxes, number, number][]> = {
-  hero: [["input", "hero-input", 0.36, 0.5], ["start", "hero-start", 0.5, 0.55], ["ship", "hero-ship", 0.5, 0.6], ["go", "hero-go", 0.6, 0.55]],
   toolbox: [["go", "toolbox-go", 0.62, 0.55]],
   approval: [["allow", "approval-allow", 0.55, 0.55]],
   record: [["plan", "record-Plan", 0.5, 0.6], ["tested", "record-Tested", 0.6, 0.6], ["reviewed", "record-Reviewed", 0.8, 0.6], ["decisions", "record-Decisions", 0.8, 0.6], ["copy", "record-copy", 0.82, 0.55]],

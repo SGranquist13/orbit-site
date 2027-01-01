@@ -2,7 +2,7 @@
 import Layout from "../components/Layout.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import Win from "../components/Win.astro";
+import DemoVideo from "../components/DemoVideo.astro";
 import Shot from "../components/Shot.astro";
 import Media from "../components/Media.astro";
 import Trust from "../components/Trust.astro";
@@ -42,6 +42,7 @@ const products = [
 ] as const;
 
 const mergeFacts = [
+  { label: "Reviewer role", line: "Switch a chat to Reviewer and it becomes read-only. It goes through the change and lists what it found, most serious first, before you ship." },
   { label: "Plan approval", line: "Agent Toolbox changes nothing until you have read the plan and chosen Implement plan." },
   { label: "Tests Orbit runs", line: "Your check command runs before Ship: off, warn or block. It is Orbit running it, not the agent reporting it." },
   { label: "Approvals", line: "Risky actions an agent forwards wait for your allow or deny, by the rules you set." },
@@ -109,9 +110,7 @@ const faq = [
           <div class="hero-art"><OrbitArt size="var(--art)" /></div>
         </div>
         <div class="stage-hero rule-top">
-          <Win title="Orbit · relay" class="hero-win">
-            <Media name="hero" demo eager sizes="(min-width: 1550px) 80vw, (min-width: 1344px) 1256px, 94vw" alt="Orbit: a task to lengthen invite links, the agent’s answer, Orbit’s check run showing that bun test passed, and the Ship button for a draft pull request." />
-          </Win>
+          <DemoVideo class="hero-win" />
         </div>
         <ul class="cells works" aria-label="Works with">
           <li class="works-label"><span class="label">Works with</span></li>

@@ -11,8 +11,6 @@ const show = (i: number): Step => ["frame", i];
 const click: Step = ["click"];
 
 const SCRIPTS: Record<string, Step[]> = {
-  // New chat, task typed, agent at work, its answer, Orbit's check running then passed, Ship.
-  hero: [hold(700), to("input", 1000), click, show(1), hold(450), show(2), hold(450), to("start", 800), click, show(3), to("aside", 900), hold(700), show(4), hold(1500), show(5), hold(1600), to("ship", 900), click, show(6), hold(700), to("go", 800), show(7), hold(350), click, to("aside", 900), show(8), hold(900)],
   toolbox: [hold(800), to("go", 1200), show(1), hold(450), click, show(2), hold(300), to("aside", 900), show(3), hold(1200), show(4), hold(1400), show(5), hold(900)],
   record: [hold(500), to("plan", 900), hold(550), to("tested", 350), hold(450), to("reviewed", 350), hold(450), to("decisions", 350), hold(550), to("copy", 900), show(1), hold(400), click, show(2), hold(700), to("aside", 900), hold(400)],
   approval: [hold(1500), to("allow", 1300), show(1), hold(800), click, show(2), hold(300), to("aside", 900), hold(1500)],

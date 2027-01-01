@@ -5,128 +5,83 @@ import Footer from "../components/Footer.astro";
 import Win from "../components/Win.astro";
 import Shot from "../components/Shot.astro";
 import Media from "../components/Media.astro";
+import Trust from "../components/Trust.astro";
 import Closing from "../components/Closing.astro";
 import OrbitArt from "../components/OrbitArt.astro";
 import GithubMark from "../components/GithubMark.astro";
 import DownloadIcon from "../components/DownloadIcon.astro";
 import { GITHUB_URL, RELEASES_URL, DOWNLOAD_URL, VERSION } from "../config";
 import { asset } from "../lib/url";
-import { chapters, featureCount } from "../data/features";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 // Display widths for the pictures: half, third and near-full of the frame.
 const HALF = "(min-width: 1550px) 40vw, (min-width: 1024px) 620px, 94vw";
-const THIRD = "(min-width: 1550px) 27vw, (min-width: 900px) 400px, 94vw";
+const QUARTER = "(min-width: 1550px) 21vw, (min-width: 1280px) 330px, (min-width: 640px) 46vw, 94vw";
 const area = (id: string) => asset(`features/#ch-${id}`);
 
 const products = [
   {
-    id: "fleet-card", label: "Mission control", tag: "Preview", href: area("fleet"),
+    id: "fleet-card", label: "Mission control", href: area("fleet"),
     title: "Run the fleet.", rest: "Claude Code and Codex side by side, with what needs you listed first.",
-    points: ["Approvals and failures come first", "One worktree and branch for each task", "Alt 4 opens the dashboard, Alt 8 the board"],
     shot: { name: "mission", title: "Mission control", demo: false, alt: "Mission control with approval requests and failures first, then running agents." },
   },
   {
-    id: "toolbox-card", label: "Agent Toolbox", tag: "Preview", href: area("toolbox"),
+    id: "toolbox-card", label: "Agent Toolbox", href: area("toolbox"),
     title: "Approve the plan first.", rest: "Then it is built, tested and reviewed in its own worktree.",
-    points: ["Nothing is changed before you choose Implement plan", "Orbit runs your test commands", "Read-only reviewers read the plan and the diff"],
     shot: { name: "toolbox", title: "Agent Toolbox", demo: true, alt: "Agent Toolbox with a plan ready to read and an Implement plan button." },
   },
   {
-    id: "inbox-card", label: "Inbox", tag: "Preview", href: area("inbox"),
+    id: "inbox-card", label: "Inbox", href: area("inbox"),
     title: "Answer what’s waiting.", rest: "An agent that asks before a risky command waits for you.",
-    points: ["Allow or deny the actions an agent forwards", "Your approval rules decide what asks first", "Failed and finished chats land in the same list"],
     shot: { name: "approval", title: "Inbox", demo: true, alt: "An agent asking whether it can run a publish command, with Allow and Don't allow buttons." },
   },
   {
     id: "ide", label: "Code view", href: area("code"),
     title: "An editor, built in.", rest: "Open any repo or worktree with VS Code keybindings, project search and terminals.",
-    points: ["Watch mode follows the agent and marks every edit", "Real shells in tabs, in the workspace’s worktree", "Project search, a git gutter and a diff for every turn"],
     shot: { name: "code", title: "Code", demo: false, alt: "Orbit’s Code view: an editor with the agent’s changes marked in the gutter, and a terminal panel." },
   },
 ] as const;
 
 const mergeFacts = [
-  { label: "Plan approval", tag: "Preview", line: "Agent Toolbox changes nothing until you have read the plan and chosen Implement plan." },
+  { label: "Plan approval", line: "Agent Toolbox changes nothing until you have read the plan and chosen Implement plan." },
   { label: "Tests Orbit runs", line: "Your check command runs before Ship: off, warn or block. It is Orbit running it, not the agent reporting it." },
   { label: "Approvals", line: "Risky actions an agent forwards wait for your allow or deny, by the rules you set." },
 ];
-const captures = [
-  { name: "review-pr", title: "Review in one queue", alt: "The Review view on a GitHub pull request: a file diff with an outdated comment thread." },
-  { name: "review-image", title: "Images, side by side", alt: "An image comparison in the Review view, old logo beside new." },
-] as const;
+// Filled in by the owner: two sentences in their own words. Nothing shows while it is empty.
+const OWNER_NOTE = "";
 
 // "Why Orbit": the usual way vs Orbit. Every Orbit claim maps to a feature in src/data/features.ts.
 const why = [
   { label: "Running ten", before: "Ten terminal tabs, and ten branches to keep in your head.", orbit: "Ten chats in one sidebar, each in its own worktree, grouped by what needs you." },
   { label: "Knowing when", before: "You check every tab to find the one that's stuck.", orbit: "The Inbox lists what needs you, with suggested replies." },
   { label: "Shipping", before: "The agent stops at a diff. The PR, the CI and the merge are on you.", orbit: "Ship opens the PR, Fix checks chases red ones, and merge waits for green." },
-  { label: "Trusting the diff", before: "“All tests pass,” says the chat.", orbit: "Orbit runs your check command itself before Ship. The Change record (Preview) shows what it ran and what is still open." },
-  { label: "Staying clean", before: "Branches drift, collide and pile up.", orbit: "Save points and cleanup after merge, plus auto-sync and overlap warnings (Preview)." },
-  { label: "Guardrails", before: "“Please don't edit anything,” written in the prompt.", orbit: "Read-only roles, enforced by the agent's sandbox and tool allowlist." },
-  { label: "Your stack", before: "Another app, with its own account, its own model and its own bill.", orbit: "Your own Claude Code and Codex, on your machine and your accounts." },
+  { label: "Trusting the diff", before: "“All tests pass,” says the chat.", orbit: "Orbit runs your check command itself. The Change record shows what it ran and what is still open." },
 ];
 
 const facts = [
   ["Licence", "MIT"],
   ["Price", "Free"],
   ["Sign-in", "Your existing Claude Code and Codex logins"],
-  ["Agent usage", "Billed by Anthropic or OpenAI to your accounts"],
+  ["Model usage", "Agents and Orbit’s small model tasks use your own plan"],
   ["Agents", "Claude Code and Codex"],
   ["Platform", "Windows 10 and 11"],
-  ["Your data", "Kept in ~/.orbit on your PC"],
-  ["Installer", "Not code-signed"],
-];
-
-const voice = [
-  ["Dictation", "Click the mic or hold Ctrl Shift Space. Your words land at the chat cursor."],
-  ["Hands-free", "Talk, pause, and it sends. Talk over it or say “stop” to interrupt."],
-  ["Read-aloud", "Eight natural Kokoro voices, with Windows voices as a fallback."],
-  ["One-time setup", "Set up voice downloads recognition and speech together."],
-  ["Voice tidy-up", "Optional. Audio stays on your computer; only transcript text goes to the model you choose."],
 ];
 
 const steps = [
-  {
-    n: "01", title: "Start a task",
-    body: "Start a chat and Orbit cuts a fresh branch and worktree for it. You say what agents may do.",
-    points: [["From a prompt, a GitHub issue or a routine"], ["Claude Code or Codex, in its own checkout"], ["Choose an access level before the first run", "Preview"], ["Routines run on a schedule; Simplify tidies code"]],
-    link: ["Chats and agents", area("agents")],
-    shot: { name: "access", title: "Welcome", alt: "Orbit’s first-run tour: every task gets its own copy of your code." },
-  },
-  {
-    n: "02", title: "Check it",
-    body: "The Inbox collects every agent that asked a question, failed or finished, plus pull requests with failing checks.",
-    points: [["Risky actions an agent forwards wait for your answer"], ["Your check command runs before Ship"], ["Mission control shows the whole fleet", "Preview"], ["Mail-style Inbox with one line per chat", "Preview"]],
-    link: ["The Inbox", area("inbox")],
-    shot: { name: "inbox", title: "Inbox", alt: "The Inbox list: chats that need you, then chats that finished." },
-  },
-  {
-    n: "03", title: "Ship it",
-    body: "Ship shows the draft PR, check status, review state and changed files.",
-    points: [["Commit, push and open a draft pull request"], ["Fix checks and Address comments hand work back"], ["Merge waits for green checks"], ["Save points, and cleanup after merge"]],
-    link: ["Ship and GitHub", area("ship")],
-    shot: { name: "ship", title: "Ship", alt: "The Ship panel with a failing check, a Fix checks button and a merge button that waits." },
-  },
+  { n: "01", title: "Start a task", body: "Write it in your own words, or start from a GitHub issue. Orbit cuts a fresh branch and worktree for Claude Code or Codex.", link: ["Chats and agents", area("agents")] },
+  { n: "02", title: "Check it", body: "Orbit can run your check command itself. The Inbox collects agents that asked a question, failed or finished.", link: ["The Inbox", area("inbox")] },
+  { n: "03", title: "Ship it", body: "Ship commits, pushes and opens a draft pull request. Merge waits for green checks.", link: ["Ship and GitHub", area("ship")] },
 ];
 
 const faq = [
-  { q: "What do I need to run it?", a: "Windows 10 or 11, git, and Claude Code, Codex or both, already signed in. The GitHub features also need the GitHub CLI, signed in." },
-  { q: "Why does Windows warn me about the installer?", a: "The installer is not code-signed, so Windows may show an “unknown publisher” warning. Download it from the Orbit releases page on GitHub, or build it from source." },
-  { q: "Does my code leave my machine?", a: "Orbit itself doesn't upload it anywhere. Your agents and Orbit's small model tasks talk to the providers you set up, and pull requests go to GitHub through your own gh sign-in. Integrations and remote targets you turn on send what they need to." },
-  { q: "Do I need a new subscription?", a: "No. Orbit runs the Claude Code and Codex CLIs you already have, on your existing accounts." },
+  { q: "What do I need to run it?", a: "Windows 10 or 11, git, and Claude Code, Codex or both, signed in. macOS and Linux aren’t supported yet." },
+  { q: "Do I need GitHub?", a: "Only for the GitHub features, such as Ship and Issues. Those use the GitHub CLI, signed in." },
+  { q: "Do I need API keys or a new subscription?", a: "No. Orbit drives the Claude Code and Codex CLIs you already use. Agents, and Orbit’s small model tasks, use your own plan. The small tasks can run on a local or OpenAI-compatible model instead." },
+  { q: "Will my MCP servers and Claude plugins work?", a: "Your installed Claude plugins work inside Claude chats. MCP servers added in Settings serve both Claude and Codex, and you can import them from Claude." },
+  { q: "What happens to worktrees, and how do I remove Orbit’s data?", a: "Archiving a workspace removes its worktree and keeps the branch. To remove local data: save uncommitted work, stop agents, close Orbit, remove its worktrees through Git, then delete ~/.orbit. The security guide lists the rest." },
   { q: "Does a passing run mean the change is right?", a: "No. Orbit shows what it planned, ran and reviewed, and what it has no record of. Read the diff before you merge it." },
-  { q: "What is Preview?", a: "Built and usable, but still being validated. Available features work in the real app." },
-  { q: "Which agents does it support?", a: "Claude Code and Codex, side by side. Small background tasks can also run on a local model through Ollama or any OpenAI-compatible server (Preview)." },
-  { q: "What platforms does it run on?", a: "Windows 10 and 11. macOS and Linux aren't supported yet." },
+  { q: "Is it finished?", a: `This is version ${VERSION}, before 1.0, so things still change.`, link: ["Read the changelog", `${GITHUB_URL}/blob/main/CHANGELOG.md`] },
 ];
-
-// A 4x4 ordered-dither ramp: each area tile gets the next step.
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function glyph(i: number) {
-  const level = Math.round((i * 15) / (chapters.length - 1));
-  return BAYER.map((v, k) => (v > level ? "" : `M${(k % 4) * 5} ${Math.floor(k / 4) * 5}h4v4h-4z`)).join("");
-}
 ---
 
 <Layout>
@@ -139,25 +94,24 @@ function glyph(i: number) {
       <!-- HERO -->
       <section id="hero" class="sec">
         <div class="hero">
-          <a class="chip-news enter" href={RELEASES_URL} {...ext}>
-            <i aria-hidden="true"></i><strong>New</strong><span><em>Orbit {VERSION} · </em>Know what you’re merging</span><b aria-hidden="true">→</b>
-          </a>
-          <h1 class="h1 enter enter-2">
-            <span>Run a fleet of coding agents.</span>
-            <span class="mute">Check it before you merge.</span>
-          </h1>
-          <p class="lead enter enter-3">
-            Orbit is a Windows app for Claude Code and Codex. Every task gets its own worktree, branch and agent, and you see what was run and reviewed before you merge it.
-          </p>
-          <div class="ctas enter enter-3">
-            <a class="btn btn-primary" href={GITHUB_URL} {...ext}><GithubMark size={17} />View on GitHub</a>
-            <a class="btn btn-secondary" href={DOWNLOAD_URL} {...ext}><DownloadIcon />Download for Windows</a>
+          <div class="hero-text">
+            <h1 class="h1 enter">
+              <span>Run a fleet of coding agents.</span>
+              <span class="mute">Check it before you merge.</span>
+            </h1>
+            <p class="lead enter enter-2">
+              Orbit is a Windows app for Claude Code and Codex. Every task gets its own worktree, branch and agent, and you see what was run and reviewed before you merge it.
+            </p>
+            <div class="ctas enter enter-3">
+              <a class="btn btn-primary" href={DOWNLOAD_URL} {...ext}><DownloadIcon />Download for Windows</a>
+              <a class="btn btn-secondary" href={GITHUB_URL} {...ext}><GithubMark size={17} />View on GitHub</a>
+            </div>
           </div>
+          <div class="hero-art"><OrbitArt size="var(--art)" /></div>
         </div>
         <div class="stage-hero rule-top">
-          <div class="hero-art"><OrbitArt size="var(--art)" /></div>
-          <Win title="Orbit · Fix onboarding crash" class="hero-win">
-            <Media name="hero" demo eager sizes="(min-width: 1550px) 80vw, (min-width: 1344px) 1256px, 94vw" alt="Orbit: a Claude Code chat fixing a crash in its own worktree, with a message box to ask for the next change." />
+          <Win title="Orbit · relay" class="hero-win">
+            <Media name="hero" demo eager sizes="(min-width: 1550px) 80vw, (min-width: 1344px) 1256px, 94vw" alt="Orbit: a task to lengthen invite links, the agent’s answer, Orbit’s check run showing that bun test passed, and the Ship button for a draft pull request." />
           </Win>
         </div>
         <ul class="cells works" aria-label="Works with">
@@ -167,6 +121,26 @@ function glyph(i: number) {
           <li>Git</li>
           <li>GitHub</li>
         </ul>
+      </section>
+
+      <div class="strip" aria-hidden="true"></div>
+
+      <!-- THREE STEPS -->
+      <section id="how" class="sec">
+        <div class="head">
+          <span class="label">How it works</span>
+          <h2 class="h2">Three steps to a merged change.</h2>
+        </div>
+        <ol class="cells three steps rule-top">
+          {steps.map((s) => (
+            <li class="pad">
+              <span class="label">{s.n}</span>
+              <h3 class="h3">{s.title}</h3>
+              <p>{s.body}</p>
+              <a class="more" href={s.link[1]}>{s.link[0]} <span aria-hidden="true">→</span></a>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <div class="strip" aria-hidden="true"></div>
@@ -182,13 +156,12 @@ function glyph(i: number) {
             <article class="product" id={p.id}>
               <div class="p-text">
                 <div class="p-top">
-                  <span class="label">{p.label}</span>{"tag" in p && <span class="tag">{p.tag}</span>}
+                  <span class="label">{p.label}</span>
                   <a class="arrow" href={p.href} aria-label={`${p.label}: all features`}>↗</a>
                 </div>
                 <h3 class="h3">{p.title} <span class="mute">{p.rest}</span></h3>
-                <ul class="ruled">{p.points.map((t) => <li><span>{t}</span></li>)}</ul>
               </div>
-              <Shot class="rule-top" name={p.shot.name} title={p.shot.title} alt={p.shot.alt} demo={p.shot.demo} sizes={HALF} />
+              <Shot class="rule-top" name={p.shot.name} title={p.shot.title} alt={p.shot.alt} demo={p.shot.demo} sizes={QUARTER} />
             </article>
           ))}
         </div>
@@ -206,35 +179,31 @@ function glyph(i: number) {
           <div class="facts">
             <ul>
               <li class="pad">
-                <div class="p-top"><span class="label strong">Change record</span><span class="tag">Preview</span></div>
+                <div class="p-top"><span class="label strong">Change record</span></div>
                 <p class="fact-line">The approved plan, what Orbit tested and reviewed, approval requests and what is still open, on one card. Save it, or copy it into the pull request.</p>
               </li>
               {mergeFacts.map((f) => (
                 <li class="pad">
-                  <div class="p-top"><span class="label strong">{f.label}</span>{f.tag && <span class="tag">{f.tag}</span>}</div>
+                  <div class="p-top"><span class="label strong">{f.label}</span></div>
                   <p class="fact-line">{f.line}</p>
                 </li>
               ))}
             </ul>
-            <a class="more" href={area("merge")}>How checking works <span aria-hidden="true">→</span></a>
+            <div class="caveat">
+              <p>None of this proves a change is correct. It tells you what was looked at, so you know where to look.</p>
+              <a class="more" href={area("merge")}>How checking works <span aria-hidden="true">→</span></a>
+            </div>
           </div>
           <figure class="record">
             <Shot name="record" title="Change record" demo sizes={HALF} alt="The Change record dialog: plan approved, tests run by Orbit passed, reviewed by a different agent, and one item still open." />
           </figure>
         </div>
-        <div class="cells two captures">
-          {captures.map((c) => (
-            <figure>
-              <Shot name={c.name} title="Review" alt={c.alt} sizes={HALF} />
-              <figcaption class="caption rule-top"><span class="label">{c.title}</span><span class="tag">Preview</span></figcaption>
-            </figure>
-          ))}
-        </div>
-        <div class="note rule-top">
-          <p>None of this proves a change is correct. It tells you what was looked at, so you know where to look.</p>
-          <a class="btn btn-secondary" href={DOWNLOAD_URL} {...ext}>Get Orbit {VERSION}</a>
-        </div>
       </section>
+
+      <div class="strip" aria-hidden="true"></div>
+
+      <!-- ACCESS AND DATA -->
+      <Trust />
 
       <div class="strip" aria-hidden="true"></div>
 
@@ -242,49 +211,7 @@ function glyph(i: number) {
       <section id="why" class="sec">
         <div class="head">
           <span class="label">Why Orbit</span>
-          <h2 class="h2">Most tools help agents write code. <span class="mute">Orbit gets it shipped.</span></h2>
-        </div>
-        <div class="cells three">
-          <div class="pad why-col">
-            <h3 class="h3">One task, one worktree.</h3>
-            <p>Start a chat and Orbit cuts a fresh branch and worktree for it. Claude Code and Codex run side by side in their own checkouts.</p>
-            <svg class="diagram" viewBox="0 0 360 132" role="img" aria-label="One repository branching into three task worktrees">
-              <path class="ln" d="M70 66H150M150 22V110M150 22H240M150 66H240M150 110H240"></path>
-              <rect class="box" x="1" y="52" width="69" height="28"></rect><text x="35" y="70">MAIN</text>
-              <rect class="box" x="240" y="8" width="119" height="28"></rect><text x="299" y="26">TASK A</text>
-              <rect class="box" x="240" y="52" width="119" height="28"></rect><text x="299" y="70">TASK B</text>
-              <rect class="box" x="240" y="96" width="119" height="28"></rect><text x="299" y="114">TASK C</text>
-              <rect class="node" x="147" y="63" width="6" height="6"></rect>
-              <rect class="dot" x="-3" y="-3" width="6" height="6" style="offset-path: path('M70 66H150V22H240')"></rect>
-            </svg>
-          </div>
-          <div class="pad why-col">
-            <h3 class="h3">Checks Orbit runs itself.</h3>
-            <p>Your check command runs before Ship: off, warn or block. A passing run is not proof; read the diff too.</p>
-            <svg class="diagram" viewBox="0 0 360 132" role="img" aria-label="A diff passes through your check command before Ship">
-              <path class="ln" d="M82 66H132M228 66H278"></path>
-              <rect class="box" x="1" y="52" width="81" height="28"></rect><text x="41" y="70">DIFF</text>
-              <rect class="box solid" x="132" y="44" width="96" height="44"></rect><text class="inv" x="180" y="70">YOUR CHECK</text>
-              <rect class="box" x="278" y="52" width="81" height="28"></rect><text x="318" y="70">SHIP</text>
-              <rect x="150" y="104" width="7" height="7" fill="var(--ok)"></rect><text class="start" x="163" y="111">PASS</text>
-              <rect x="210" y="104" width="7" height="7" fill="var(--bad)"></rect><text class="start" x="223" y="111">FAIL</text>
-              <path class="ln" d="M180 88V98"></path>
-              <rect class="dot" x="-3" y="-3" width="6" height="6" style="offset-path: path('M82 66H132')"></rect>
-            </svg>
-          </div>
-          <div class="pad why-col">
-            <h3 class="h3">Your machine, your accounts.</h3>
-            <p>Orbit drives the Claude Code and Codex you already use. Worktrees live on your disk and state lives in your home folder.</p>
-            <svg class="diagram" viewBox="0 0 360 132" role="img" aria-label="Orbit and the agent tools run on your PC and talk to your providers">
-              <rect class="dashed" x="1" y="14" width="244" height="104"></rect>
-              <rect class="cut" x="12" y="8" width="62" height="12"></rect><text class="start" x="16" y="18">YOUR PC</text>
-              <path class="ln" d="M94 66H130M222 66H274"></path>
-              <rect class="box solid" x="20" y="52" width="74" height="28"></rect><text class="inv" x="57" y="70">ORBIT</text>
-              <rect class="box" x="130" y="52" width="92" height="28"></rect><text x="176" y="70">AGENT CLIs</text>
-              <rect class="box" x="274" y="52" width="85" height="28"></rect><text x="316" y="70">PROVIDERS</text>
-              <rect class="dot" x="-3" y="-3" width="6" height="6" style="offset-path: path('M94 66H130')"></rect>
-            </svg>
-          </div>
+          <h2 class="h2">The usual way, <span class="mute">and with Orbit.</span></h2>
         </div>
         <div class="compare rule-top" role="table" aria-label="The usual way compared with Orbit">
           <div class="row row-head" role="row">
@@ -304,111 +231,51 @@ function glyph(i: number) {
 
       <div class="strip" aria-hidden="true"></div>
 
-      <!-- FREE AND OPEN SOURCE -->
-      <section id="open" class="sec">
-        <div class="cells split">
-          <div class="pad split-text">
-            <span class="label">Open source</span>
-            <h2 class="h2">Free and <br />open source.</h2>
-            <p>Read the code, build it yourself, or download the Windows installer from the releases page.</p>
-            <a class="more" href={GITHUB_URL} {...ext}>Read the source <span aria-hidden="true">→</span></a>
-          </div>
-          <dl class="pad table">
-            {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
-        </div>
-      </section>
-
-      <div class="strip" aria-hidden="true"></div>
-
       <!-- VOICE -->
       <section id="voice" class="sec">
-        <div class="cells split">
-          <div class="pad split-text">
-            <div class="p-top"><span class="label">Voice</span><span class="tag">Preview</span></div>
-            <h2 class="h2">Talk to your agents. <span class="mute">Hear them reply.</span></h2>
-            <p>Dictate a prompt or go hands-free. Whisper recognises your speech and Kokoro reads replies aloud, all on your own computer.</p>
-            <a class="more" href={RELEASES_URL} {...ext}>What’s new in {VERSION} <span aria-hidden="true">→</span></a>
+        <div class="pad row-card">
+          <div>
+            <span class="label">Voice</span>
+            <h2 class="h3">Talk to your agents. <span class="mute">Hear them reply.</span></h2>
           </div>
-          <dl class="pad table prose">
-            {voice.map(([k, v]) => <div><dt>{k} <span class="tag">Preview</span></dt><dd>{v}</dd></div>)}
-          </dl>
+          <p>Dictate a prompt or go hands-free. Whisper recognises your speech and Kokoro reads replies aloud, both on your own computer.</p>
+          <a class="more" href={area("craft")}>More on voice <span aria-hidden="true">→</span></a>
         </div>
+      </section>
+
+      <div class="strip" aria-hidden="true"></div>
+
+      <!-- OPEN SOURCE, AND WHO MAKES IT -->
+      <section id="open" class="sec">
+        <div class="pad row-card">
+          <div>
+            <span class="label">Open source</span>
+            <h2 class="h3">Free and open source.</h2>
+          </div>
+          <p>Read the code, build it yourself, or download the Windows installer from the releases page.</p>
+          <a class="more" href={GITHUB_URL} {...ext}>Read the source <span aria-hidden="true">→</span></a>
+        </div>
+        <dl class="cells facts-row">
+          {facts.map(([k, v]) => <div><dt class="label">{k}</dt><dd>{v}</dd></div>)}
+        </dl>
         <div class="cells two">
-          <Shot name="settings-voice" title="Settings · Voice" alt="Voice settings with a choice of speech recognition models." sizes={HALF} />
-          <Shot name="voice-setup" title="Set up voice" alt="Set up voice dialog offering speech recognition and natural voice downloads." sizes={HALF} />
-        </div>
-      </section>
-
-      <div class="strip" aria-hidden="true"></div>
-
-      <!-- EVERYTHING -->
-      <section id="areas" class="sec">
-        <div class="cells tiles">
-          <div class="tile-head">
-            <span class="label">Everything in Orbit</span>
-            <h2 class="h2">{featureCount} features, by area.</h2>
-            <p>Preview means built and usable, still being validated.</p>
+          <div class="pad who">
+            <span class="label">Who makes it</span>
+            <p>Orbit is built by Steven Granquist (SGranquist13 on GitHub) and is open source under the MIT license. It is an independent project, not affiliated with Anthropic or OpenAI.</p>
+            {OWNER_NOTE && <p>{OWNER_NOTE}</p>}
+            <ul class="who-links">
+              <li><a class="more" href="https://github.com/SGranquist13" {...ext}>GitHub profile <span aria-hidden="true">→</span></a></li>
+              <li><a class="more" href={`${GITHUB_URL}/issues`} {...ext}>Report a problem <span aria-hidden="true">→</span></a></li>
+              <li><a class="more" href={`${GITHUB_URL}/security/advisories/new`} {...ext}>Report a vulnerability privately <span aria-hidden="true">→</span></a></li>
+            </ul>
           </div>
-          {chapters.map((c, i) => (
-            <a class="tile" href={area(c.id)}>
-              <svg width="19" height="19" viewBox="0 0 19 19" aria-hidden="true"><path d={glyph(i)}></path></svg>
-              <span class="tile-name">{c.title}</span>
-              <span class="tile-meta">{c.features.length} features{c.features.every((f) => f.tag) && <span class="tag">Preview</span>}</span>
-            </a>
-          ))}
-          <a class="tile tile-all" href={asset("features/")}>
-            <span class="arrow" aria-hidden="true">↗</span>
-            <span class="tile-name">See every feature</span>
-            <span class="tile-meta">All {featureCount}, with statuses and shortcuts</span>
-          </a>
+          <div class="pad who">
+            <span class="label">Check your download</span>
+            <p>The installer is not code-signed, so Windows SmartScreen may warn you about it. The {VERSION} release has SHA-256 checksums and a GitHub build attestation. With the GitHub CLI:</p>
+            <pre tabindex="0"><code>gh attestation verify Orbit_{VERSION}_x64-setup.exe -R SGranquist13/orbit</code></pre>
+            <p>It confirms that GitHub built the file from this repository. It says nothing about faults in the code.</p>
+          </div>
         </div>
-      </section>
-
-      <div class="strip" aria-hidden="true"></div>
-
-      <!-- LINK CELLS -->
-      <section class="sec links-strip" aria-label="More about Orbit">
-        <div class="cells">
-          <p class="ls-title">Read more about Orbit</p>
-          {[
-            ["What’s new", `In ${VERSION}`, RELEASES_URL],
-            ["All features", `${featureCount} of them`, asset("features/")],
-            ["Source", "On GitHub", GITHUB_URL],
-            ["Releases", "Every version", `${GITHUB_URL}/releases`],
-          ].map(([name, sub, href]) => (
-            <a href={href} {...(href.startsWith("http") ? ext : {})}>
-              <span class="arrow" aria-hidden="true">↗</span>
-              <strong>{name}</strong><span>{sub}</span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <div class="strip" aria-hidden="true"></div>
-
-      <!-- THREE STEPS -->
-      <section id="how" class="sec">
-        <div class="head">
-          <span class="label">How it works</span>
-          <h2 class="h2">Three steps to a merged change.</h2>
-        </div>
-        <ol class="cells three steps">
-          {steps.map((s) => (
-            <li>
-              <Shot name={s.shot.name} title={s.shot.title} alt={s.shot.alt} sizes={THIRD} />
-              <div class="pad rule-top">
-                <span class="label">{s.n}</span>
-                <h3 class="h3">{s.title}</h3>
-                <p>{s.body}</p>
-                <ul class="ruled">
-                  {s.points.map(([t, tag]) => <li><span>{t}{tag && <Fragment> <span class="tag">{tag}</span></Fragment>}</span></li>)}
-                </ul>
-                <a class="more" href={s.link[1]}>{s.link[0]} <span aria-hidden="true">→</span></a>
-              </div>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <div class="strip" aria-hidden="true"></div>
@@ -423,7 +290,7 @@ function glyph(i: number) {
           {faq.map((q) => (
             <details>
               <summary><i aria-hidden="true"></i><span>{q.q}</span></summary>
-              <p>{q.a}</p>
+              <p>{q.a}{q.link && <Fragment> <a href={q.link[1]} {...ext}>{q.link[0]}</a>.</Fragment>}</p>
             </details>
           ))}
         </div>
@@ -431,9 +298,7 @@ function glyph(i: number) {
 
       <div class="strip" aria-hidden="true"></div>
 
-      <Closing>
-        <a class="btn btn-secondary" href={DOWNLOAD_URL} {...ext}><DownloadIcon />Download for Windows</a>
-      </Closing>
+      <Closing />
 
       <div class="strip" aria-hidden="true"></div>
     </div>
@@ -447,104 +312,74 @@ function glyph(i: number) {
   .label.strong { color: var(--fg); }
 
   /* ---------- Hero ---------- */
-  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(48px, 6.4vw, 92px) var(--pad) clamp(48px, 5.4vw, 78px); }
-  .chip-news { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 12px; background: var(--raised); border-radius: 2px; font-size: 13px; color: var(--quiet); }
-  .chip-news i { flex: none; width: 6px; height: 6px; background: var(--fg); }
-  .chip-news em { font-style: normal; }
-  @media (max-width: 1023px) { .chip-news { min-height: 44px; } }
-  .chip-news strong { font-weight: 600; color: var(--fg); }
-  .chip-news b { font-weight: 400; color: var(--fg); }
-  .chip-news:hover span { color: var(--fg); }
-  .hero .h1 { margin-top: 28px; }
+  .hero { --art: min(340px, 26vw); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(24px, 2.2vw, 36px) var(--pad) clamp(24px, 2vw, 32px); }
+  .hero-text { min-width: 0; }
+  .hero .h1 { font-size: clamp(36px, 3.9vw, 58px); }
   .hero .h1 span { display: block; }
-  .lead { margin-top: 30px; max-width: 62ch; text-wrap: balance; font-size: clamp(16px, 1.3vw, 18.5px); line-height: 1.6; }
-  .hero .ctas { justify-content: center; margin-top: 34px; }
+  .lead { margin-top: 14px; max-width: 72ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; }
+  .hero .ctas { margin-top: 20px; }
+  .hero-art { flex: none; margin-block: -40px; }
+  .hero-art :global(.orbit-art) { height: var(--art); }
+  @media (min-width: 1550px) {
+    .hero { --art: min(21vw, 420px); }
+    .hero .h1 { font-size: clamp(60px, 3.5vw, 84px); }
+  }
+  @media (max-width: 899px) {
+    .hero { --art: 150px; flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+    .hero-art { margin-block: -14px -8px; align-self: center; }
+  }
   @media (max-width: 639px) {
-    .hero .ctas { align-self: stretch; }
+    .hero { --art: 132px; }
     .hero .ctas .btn { flex: 1 1 100%; }
-    .chip-news { min-height: 44px; text-align: left; line-height: 1.4; }
-    .chip-news em { display: none; }
   }
 
-  .stage-hero {
-    --art: min(400px, 92vw);
-    position: relative; padding: 0 40px; overflow: hidden;
-    background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px;
-  }
-  .hero-art { display: flex; justify-content: center; height: 270px; padding-top: 4px; }
-  .hero-art :global(.orbit-art) { flex: none; height: var(--art); }
-  .stage-hero :global(.hero-win) { position: relative; z-index: 5; max-width: 1640px; margin-inline: auto; }
-  @media (min-width: 1550px) {
-    .stage-hero { --art: min(27vw, 520px); padding-inline: var(--pad); }
-    .hero-art { height: calc(var(--art) * .68); }
-  }
-  @media (max-width: 639px) {
-    .stage-hero { --art: 280px; padding: 0 12px; }
-    .hero-art { height: 176px; }
-  }
+  .stage-hero { padding: 18px 40px 0; overflow: hidden; background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
+  .stage-hero :global(.hero-win) { max-width: 1640px; margin-inline: auto; }
+  @media (min-width: 1550px) { .stage-hero { padding-inline: var(--pad); } }
+  @media (max-width: 639px) { .stage-hero { padding: 16px 12px 0; } }
 
   .works { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .works li { display: flex; align-items: center; justify-content: center; min-height: 96px; font-size: 19px; font-weight: 500; letter-spacing: -0.015em; color: var(--dim); }
+  .works li { display: flex; align-items: center; justify-content: center; min-height: 64px; font-size: 18px; font-weight: 500; letter-spacing: -0.015em; color: var(--dim); }
   .works .works-label { justify-content: flex-start; padding-left: var(--pad); }
   @media (max-width: 767px) {
     .works { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .works li { min-height: 64px; font-size: 17px; }
-    .works .works-label { grid-column: 1 / -1; min-height: 48px; }
+    .works li { min-height: 52px; font-size: 16px; }
+    .works .works-label { grid-column: 1 / -1; min-height: 40px; }
   }
 
+  .steps li { display: flex; flex-direction: column; align-items: flex-start; padding-block: 24px 20px; }
+  .steps .h3 { margin-top: 10px; }
+  .steps p { margin-top: 8px; max-width: 46ch; font-size: var(--small); }
+  .steps .more { margin-top: auto; padding-top: 4px; font-size: var(--small); }
+
   /* ---------- Product 2x2 ---------- */
-  .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .products { grid-template-columns: minmax(0, 1fr); }
   .product { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 0; }
-  .p-text { padding: 30px var(--pad) 30px; }
+  .p-text { padding: 18px var(--pad) 20px; }
   .arrow { font-size: 17px; line-height: 1; color: var(--dim); }
   .p-top .arrow { display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -14px -12px auto; }
   .p-top .arrow:hover { color: var(--fg); background: var(--raised); }
-  .p-text .h3 { margin-top: 26px; max-width: 26em; }
-  .p-text .ruled { margin-top: 22px; }
-  @media (max-width: 1023px) {
-    .products { grid-template-columns: minmax(0, 1fr); }
-    .product { display: block; }
-  }
+  .p-text .h3 { margin-top: 10px; font-size: clamp(18px, 1.25vw, 24px); }
+  .product :global(.stage) { --stage-top: 18px; padding-inline: 18px; }
+  @media (min-width: 640px) { .products { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .products { grid-template-columns: repeat(4, minmax(0, 1fr)); } .p-text { padding-inline: 18px; } }
 
   /* ---------- Rows of three and two ---------- */
   .three, .two { grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 900px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .fact-line { margin-top: 12px; max-width: 46ch; }
+  .fact-line { margin-top: 7px; max-width: 52ch; font-size: var(--small); }
   /* Facts beside the Change record; its window sits on the bottom of the row. */
   .merge { grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 900px) { .merge { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
   .facts { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
   .facts ul { align-self: stretch; }
-  .facts li { padding-block: 20px; }
+  .facts li { padding-block: 13px; }
   .facts li + li { border-top: 1px dotted var(--dot); }
-  .facts .more { padding: 10px var(--pad); }
-  .record, .captures figure { display: flex; flex-direction: column; }
-  .record :global(.stage), .captures :global(.stage) { flex: 1; }
-  .caption { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 var(--pad); }
-  .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 28px var(--pad); }
-  .note p { max-width: 62ch; color: var(--dim); }
-
-  /* ---------- Why ---------- */
-  .why-col { display: flex; flex-direction: column; }
-  .why-col p { margin-top: 14px; max-width: 46ch; }
-  .diagram { width: 100%; max-width: 420px; height: auto; margin-top: auto; padding-top: 30px; overflow: visible; }
-  .diagram .ln { fill: none; stroke: #6a6a72; stroke-width: 1; stroke-dasharray: 2 4; }
-  .diagram .box { fill: var(--bg); stroke: #6a6a72; }
-  .diagram .solid { fill: var(--fg); stroke: var(--fg); }
-  .diagram .dashed { fill: none; stroke: #6a6a72; stroke-dasharray: 4 4; }
-  .diagram .cut { fill: var(--bg); }
-  .diagram .node { fill: var(--fg); }
-  .diagram text { fill: var(--dim); font: 500 10px var(--font-mono); letter-spacing: 0.14em; text-anchor: middle; }
-  .diagram text.inv { fill: var(--bg); }
-  .diagram text.start { text-anchor: start; }
-  .diagram .dot { fill: var(--run); offset-rotate: 0deg; offset-distance: 60%; }
-  @media (prefers-reduced-motion: no-preference) {
-    .diagram .dot { animation: travel 5s linear infinite; }
-    @keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-  }
-
+  .caveat { align-self: stretch; padding: 16px var(--pad) 8px; border-top: 1px dotted var(--dot); font-size: var(--small); color: var(--dim); }
+  .record { display: flex; flex-direction: column; }
+  .record :global(.stage) { flex: 1; }
   .compare { padding: 14px var(--pad) 18px; }
-  .compare .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .compare .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 13px 0; border-top: 1px solid var(--line); }
   .compare .row:first-child, .compare .row-head + .row { border-top: 0; }
   .compare .row-head { display: none; }
   .compare p { display: grid; grid-template-columns: 5px 1fr; gap: 12px; align-items: baseline; font-size: var(--small); }
@@ -558,76 +393,10 @@ function glyph(i: number) {
   }
 
   /* ---------- Split cells and ruled tables ---------- */
-  .split { grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 900px) { .split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .split-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 56px; }
-  .split-text .h2 { margin-top: 14px; }
-  .split-text p { margin-top: 22px; max-width: 48ch; }
-  .split-text .more { margin-top: 16px; }
-  .table > div { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 17px 0; border-top: 1px solid var(--line); }
-  .table > div:last-child { border-bottom: 1px solid var(--line); }
-  .table dt { flex: none; }
-  .table dd { text-align: right; color: var(--fg); }
-  .table.prose > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .table.prose dt { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 500; }
-  .table.prose dd { text-align: left; color: var(--quiet); font-size: var(--small); }
-  .two > :global(*) { border-top: 1px dotted var(--dot); }
-
-  /* ---------- Tiles ---------- */
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile-head { grid-column: 1 / -1; display: flex; flex-direction: column; justify-content: center; padding: 48px var(--pad); }
-  .tile-head .h2 { margin-top: 14px; }
-  .tile-head p { margin-top: 16px; max-width: 40ch; }
-  .tile { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; min-height: 134px; padding: 20px 18px 18px; transition: background-color .15s; }
-  .tile:hover { background: var(--panel); }
-  .tile svg { margin-bottom: auto; fill: var(--dim); }
-  .tile-name { margin-top: 18px; font-size: var(--small); font-weight: 500; line-height: 1.35; color: var(--fg); }
-  .tile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; line-height: 1.4; }
-  .tile-all { position: relative; background: var(--raised); }
-  .tile-all .arrow { align-self: flex-end; margin-bottom: auto; }
-  @media (min-width: 640px) {
-    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .tile-all { grid-column: span 2; }
-  }
-  @media (min-width: 900px) {
-    .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .tile-head { grid-column: span 2; grid-row: span 2; }
-    .tile-all { grid-column: span 1; }
-  }
-  @media (min-width: 1160px) {
-    .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .tile-head { grid-column: span 3; grid-row: span 2; }
-    .tile-all { grid-column: span 5; }
-  }
-
-  /* ---------- Link cells: a raised band ---------- */
-  .links-strip { background: var(--raised); color: var(--quiet); }
-  .links-strip .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .links-strip .cells > * { border-color: var(--line-strong); }
-  .links-strip a { display: flex; flex-direction: column; justify-content: flex-end; min-height: 108px; padding: 12px 22px 18px; font-size: 13px; transition: background-color .15s; }
-  .links-strip a:hover { background: var(--line); }
-  .links-strip a:focus-visible { outline-color: var(--fg); }
-  .links-strip .arrow { align-self: flex-end; margin-bottom: auto; color: var(--fg); }
-  .links-strip strong { font-size: 15.5px; font-weight: 600; color: var(--fg); }
-  .ls-title { grid-column: 1 / -1; display: flex; align-items: flex-end; min-height: 76px; padding: 0 22px 18px; box-sizing: border-box; font-size: 19px; font-weight: 500; letter-spacing: -0.015em; color: var(--fg); }
-  @media (min-width: 900px) {
-    .links-strip .cells { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); }
-    .ls-title { grid-column: auto; padding-left: var(--pad); }
-  }
-
-  /* ---------- Steps ---------- */
-  .steps > li { display: flex; flex-direction: column; }
-  .steps .pad { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
-  .steps .h3 { margin-top: 14px; }
-  .steps p { margin-top: 10px; }
-  .steps .ruled { align-self: stretch; margin-top: 22px; margin-bottom: auto; }
-  .steps .more { margin-top: 18px; }
-
-  /* ---------- FAQ ---------- */
-  .faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding: clamp(52px, 7vw, 104px) var(--pad); box-sizing: border-box; }
-  @media (min-width: 900px) { .faq { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; } }
+  .faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: clamp(32px, 2.8vw, 48px) var(--pad); box-sizing: border-box; }
+  @media (min-width: 900px) { .faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; align-items: start; } }
   .faq-head .h2 { margin-top: 12px; }
-  .faq summary { display: flex; align-items: center; gap: 16px; min-height: 50px; cursor: pointer; list-style: none; font-size: 17px; line-height: 1.4; color: var(--fg); }
+  .faq summary { display: flex; align-items: center; gap: 16px; min-height: 48px; cursor: pointer; list-style: none; font-size: 16px; line-height: 1.4; color: var(--fg); }
   .faq summary::-webkit-details-marker { display: none; }
   .faq summary i { flex: none; position: relative; width: 18px; height: 18px; border-radius: 9999px; background: var(--line); }
   .faq summary i::before, .faq summary i::after { content: ""; position: absolute; left: 5px; top: 8.5px; width: 8px; height: 1px; background: var(--fg); }
@@ -635,4 +404,18 @@ function glyph(i: number) {
   .faq details[open] i::after { transform: none; }
   .faq summary:hover i { background: var(--line-strong); }
   .faq details p { padding: 2px 0 18px 34px; max-width: 62ch; }
+
+  .row-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 40px; align-items: center; padding-block: 24px; }
+  .row-card .h3 { margin-top: 8px; }
+  .row-card p { max-width: 60ch; font-size: var(--small); }
+  @media (min-width: 900px) { .row-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; } }
+  .facts-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts-row > div { padding: 16px var(--pad); }
+  .facts-row dd { margin-top: 6px; color: var(--fg); font-size: var(--small); line-height: 1.5; }
+  @media (min-width: 900px) { .facts-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .who p { margin-top: 12px; max-width: 60ch; font-size: var(--small); }
+  .who-links { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 8px; font-size: var(--small); }
+  @media (max-width: 1023px) { .faq-list p a { display: inline-block; padding: 12px 0; } }
+  .faq-list p a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+  .who pre { margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg-low); color: var(--dim); font: 400 12.5px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

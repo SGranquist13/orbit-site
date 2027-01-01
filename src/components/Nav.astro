@@ -8,10 +8,11 @@ const home = asset("");
 const onHome = Astro.url.pathname.replace(/\/$/, "") === home.replace(/\/$/, "");
 const at = (hash: string) => (onHome ? hash : `${home}${hash}`);
 const links = [
+  { href: at("#how"), label: "How it works" },
   { href: at("#features"), label: "Product" },
-  { href: at("#review"), label: "Review" },
   { href: at("#ide"), label: "Editor" },
-  { href: at("#voice"), label: "Voice" },
+  { href: at("#review"), label: "Review" },
+  { href: at("#trust"), label: "Trust" },
   { href: asset("features/"), label: "Features", current: !onHome },
 ];
 ---

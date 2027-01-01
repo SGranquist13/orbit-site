@@ -13,8 +13,26 @@ const boxes = only.length && existsSync(`${OUT}/boxes.json`) ? JSON.parse(readFi
 const wait = (p, ms) => p.waitForTimeout(ms);
 const press = async (p, k) => { await p.keyboard.press(k); await wait(p, 600); };
 
+// The hero story needs a few changes to the mock's demo data: checks after every turn switched on
+// (off by default in the app), shown running before they pass, the new chat given its changed files,
+// and the new pull request's CI still running.
+const story = [
+  ["**/lib/mock.ts*", [
+    ['turnChecks: "off"', 'turnChecks: "report"'],
+    ["!mockCheckTurns.get(workspaceId)", "false"],
+    ["launchSend(w.id, text,", "(mockCheckPending.add(w.id), launchSend)(w.id, text,"],
+    ['command: "npm test"', 'command: "bun test"'],
+    [/setTimeout\(\(\) => emitAgentEvent\(workspaceId, \{\s*type: "checks",([\s\S]*?)\}\), 0\)/, 'emitAgentEvent(workspaceId, { type: "checks", status: "running", command: "bun test", tail: null, attempt: 0, max: 2, durationMs: null }), setTimeout(() => emitAgentEvent(workspaceId, { type: "checks",$1}), 4000)'],
+    [" This is a mock reply.", ""],
+  ]],
+  ["**/lib/mock-launch.ts*", [
+    ['CHANGES[heroId ?? ""]', "CHANGES[id]"],
+    [/(number: HERO_PR,[\s\S]{0,400}?checks:\s*)\{[\s\S]*?\}/, "$1{ passed: 4, failed: 0, pending: 3, failing: [] }"],
+  ]],
+];
+
 const browser = await chromium.launch();
-async function open(query, width, height) {
+async function open(query, width, height, patches) {
   const c = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: "dark", reducedMotion: "reduce" });
   await c.grantPermissions(["clipboard-read", "clipboard-write"]);
   const p = await c.newPage();
@@ -26,10 +44,19 @@ async function open(query, width, height) {
     window.setInterval = (f, ms, ...r) => (ms === 12000 ? 0 : every(f, ms, ...r));
   });
   // The mock signs its own replies; leave that note out of the pictures.
-  await p.route("**/lib/mock.ts*", async (route) => {
-    const r = await route.fetch();
-    await route.fulfill({ response: r, body: (await r.text()).replaceAll(" This is a mock reply.", "") });
-  });
+  const edits = patches ?? [["**/lib/mock.ts*", [[" This is a mock reply.", ""]]]];
+  for (const [glob, list] of edits) {
+    await p.route(glob, async (route) => {
+      const r = await route.fetch();
+      let body = await r.text();
+      for (const [from, to] of list) {
+        const next = typeof from === "string" ? body.replaceAll(from, to) : body.replace(from, to);
+        if (next === body && from !== " This is a mock reply.") throw new Error(`capture: the mock no longer contains ${from}`);
+        body = next;
+      }
+      await route.fulfill({ response: r, body });
+    });
+  }
   await p.goto(BASE + query);
   await wait(p, 3000);
   return p;
@@ -52,34 +79,55 @@ const card = async (p, heading, name) => {
   });
 };
 
-const review = async (p) => {
-  await press(p, "Control+b");
-  await press(p, "Alt+6");
-  await p.locator('[data-testid="review-pr-842"]').click();
-  await wait(p, 900);
-};
-
 const jobs = {
+  // The hero's story: a new chat, one task, the agent's answer, Orbit's check run, then Ship.
   async hero() {
-    const p = await open("?seed=launch&ws=w1", 1200, 680);
-    const input = p.getByPlaceholder(/Ask for a change/);
+    const p = await open("?seed=launch&ws=w3", 1200, 600, story);
+    await press(p, "Control+n");
+    await wait(p, 800);
+    const input = p.getByPlaceholder("Describe the task in your own words");
     await snap(p, "hero-0");
     await box(input, "hero-input");
     await input.click();
+    await p.keyboard.type("Invite links expire after an hour.");
     await snap(p, "hero-1");
-    let n = 2;
-    for (const part of ["Add a test", " for empty", " names"]) {
-      await p.keyboard.type(part);
-      await snap(p, `hero-${n++}`);
-    }
-    const send = p.getByRole("button", { name: /^Send/ }).last();
-    await box(send, "hero-send");
-    await snap(p, "hero-5", send);
-    await send.click();
-    await wait(p, 200);
+    await p.keyboard.type(" Make it seven days.");
+    const start = p.getByRole("button", { name: "Start", exact: true });
+    await box(start, "hero-start");
+    await snap(p, "hero-2", start);
+    await start.click();
+    await wait(p, 1000);
+    await snap(p, "hero-3");
+    await p.locator('[data-checks="running"]').waitFor({ timeout: 20000 });
+    await snap(p, "hero-4");
+    await p.locator('[data-checks="passed"]').waitFor({ timeout: 20000 });
+    await wait(p, 600);
+    const ship = p.getByRole("button", { name: /^Ship/ }).first();
+    await box(ship, "hero-ship");
+    await snap(p, "hero-5");
+    await ship.click();
+    await wait(p, 900);
+    const go = p.getByRole("button", { name: /Ship: commit/ });
+    await box(go, "hero-go");
     await snap(p, "hero-6");
-    await wait(p, 5000);
-    await snap(p, "hero-7");
+    await snap(p, "hero-7", go);
+    await go.click();
+    await wait(p, 8000);
+    await snap(p, "hero-8");
+  },
+  // The phone's still: the same state at the app's smallest width, where the chat wraps narrowly.
+  async heroPhone() {
+    const p = await open("?seed=launch&ws=w3", 960, 640, story);
+    await press(p, "Control+n");
+    await wait(p, 800);
+    await p.getByPlaceholder("Describe the task in your own words").fill("Invite links expire after an hour. Make it seven days.");
+    await press(p, "Control+Enter");
+    await p.locator('[data-checks="passed"]').waitFor({ timeout: 20000 });
+    await wait(p, 800);
+    await press(p, "Control+Shift+G");
+    await wait(p, 900);
+    await box(p.locator('[data-checks="passed"]'), "phone-checks");
+    await snap(p, "hero-phone");
   },
   async toolbox() {
     const p = await open("?seed=launch&ws=w1&toolbox", 1040, 720);
@@ -129,20 +177,6 @@ const jobs = {
     await wait(p, 250);
     await snap(p, "approval-2");
   },
-  async inbox() {
-    const p = await open("?dashboard=busy", 1200, 750);
-    await press(p, "Alt+1");
-    await p.getByRole("button", { name: "Answer" }).first().click();
-    await wait(p, 900);
-    await box(p.getByText("Needs you", { exact: true }).nth(1), "inbox-needs");
-    await snap(p, "inbox");
-  },
-  async access() {
-    const p = await open("?firstRun", 960, 720);
-    await p.getByRole("button", { name: "Get started" }).click();
-    await wait(p, 1200);
-    await snap(p, "access");
-  },
   async mission() {
     const p = await open("?dashboard=busy", 960, 640);
     await press(p, "Alt+4");
@@ -169,47 +203,6 @@ const jobs = {
     await wait(p, 600);
     await box(p.locator(".cm-editor").first(), "code-editor");
     await snap(p, "code");
-  },
-  async ship() {
-    const p = await open("?seed=launch&ws=w1", 1200, 700);
-    await press(p, "Control+Shift+G");
-    await wait(p, 800);
-    await box(p.getByText("fix(onboarding)").first(), "ship-title");
-    await snap(p, "ship");
-  },
-  async reviewPr() {
-    const p = await open("?seed=launch&ws=w1", 1200, 700);
-    await review(p);
-    await box(p.getByText("src/auth/session.ts").last(), "review-file");
-    await snap(p, "review-pr");
-  },
-  async reviewImage() {
-    const p = await open("?seed=launch&ws=w1", 1200, 700);
-    await review(p);
-    await p.locator('[data-review-file="assets/logo.png"]').click();
-    await p.locator("[data-image-diff] img").nth(1).waitFor();
-    await wait(p, 600);
-    await box(p.locator("[data-image-diff] img").nth(0), "image-before");
-    await box(p.locator("[data-image-diff] img").nth(1), "image-after");
-    await snap(p, "review-image");
-  },
-  async voice() {
-    const p = await open("?seed=launch&ws=w1", 960, 640);
-    await press(p, "Control+,");
-    await p.getByRole("button", { name: "Voice", exact: true }).first().click();
-    await wait(p, 700);
-    await box(p.getByRole("heading", { name: "Voice", exact: true }).last(), "voice-title");
-    await snap(p, "settings-voice");
-  },
-  async voiceSetup() {
-    const p = await open("?seed=launch&ws=w1", 960, 640);
-    await press(p, "Control+Shift+P");
-    await p.keyboard.type("Set up voice");
-    await wait(p, 300);
-    await press(p, "Enter");
-    await p.evaluate(() => document.activeElement?.blur());
-    await card(p, "Choose which voice models", "voice-card");
-    await snap(p, "voice-setup");
   },
 };
 

@@ -11,7 +11,8 @@ const show = (i: number): Step => ["frame", i];
 const click: Step = ["click"];
 
 const SCRIPTS: Record<string, Step[]> = {
-  hero: [hold(500), to("input", 1100), click, show(1), hold(450), show(2), hold(380), show(3), hold(380), show(4), hold(450), to("send", 900), show(5), hold(350), click, show(6), hold(350), to("aside", 900), hold(650), show(7), hold(700)],
+  // New chat, task typed, agent at work, its answer, Orbit's check running then passed, Ship.
+  hero: [hold(700), to("input", 1000), click, show(1), hold(450), show(2), hold(450), to("start", 800), click, show(3), to("aside", 900), hold(700), show(4), hold(1500), show(5), hold(1600), to("ship", 900), click, show(6), hold(700), to("go", 800), show(7), hold(350), click, to("aside", 900), show(8), hold(900)],
   toolbox: [hold(800), to("go", 1200), show(1), hold(450), click, show(2), hold(300), to("aside", 900), show(3), hold(1200), show(4), hold(1400), show(5), hold(900)],
   record: [hold(500), to("plan", 900), hold(550), to("tested", 350), hold(450), to("reviewed", 350), hold(450), to("decisions", 350), hold(550), to("copy", 900), show(1), hold(400), click, show(2), hold(700), to("aside", 900), hold(400)],
   approval: [hold(1500), to("allow", 1300), show(1), hold(800), click, show(2), hold(300), to("aside", 900), hold(1500)],
@@ -165,7 +166,9 @@ export function initDemos() {
     // A long frame (a stalled tab) never skips the demo ahead.
     const dt = Math.min(100, last ? now - last : 0);
     last = now;
-    if (active && !paused && !document.hidden && active.tick(dt)) raf = requestAnimationFrame(loop);
+    if (!active || paused || document.hidden) return;
+    if (active.tick(dt)) raf = requestAnimationFrame(loop);
+    else later(); // its turn is over: another window beside it may be waiting
   };
   const run = () => {
     if (!raf && active && !active.done && !paused && !document.hidden) { last = 0; raf = requestAnimationFrame(loop); }
@@ -185,7 +188,7 @@ export function initDemos() {
         if (d.plays || d.t) { d.plays = 0; d.reset(); }
         continue;
       }
-      if (seen < 0.6 * Math.min(r.height, vh)) continue;
+      if (d.done || seen < 0.6 * Math.min(r.height, vh)) continue;
       const off = Math.abs((r.top + r.bottom) / 2 - vh / 2);
       // The one already playing keeps the floor unless another is clearly more central.
       const score = d === active ? off - 80 : off;

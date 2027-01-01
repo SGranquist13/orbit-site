@@ -40,7 +40,7 @@ h1, h2, h3, h4, p, figure { margin: 0; }
 ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; }
-.btn:focus-visible, .chip-news:focus-visible, .brand:focus-visible { outline-offset: 2px; }
+.btn:focus-visible, .brand:focus-visible { outline-offset: 2px; }
 
 /* ---------- The frame: one column, dotted hairlines, every line drawn once ---------- */
 .wrap { width: calc(100% - var(--edge) * 2); max-width: var(--frame); margin-inline: auto; }
@@ -54,26 +54,26 @@ ul, ol { list-style: none; }
 .rule-top { border-top: 1px dotted var(--dot); }
 /* Narrow dot-pattern strip between sections. */
 .strip {
-  height: 34px; border-inline: 1px dotted var(--dot);
+  height: 22px; border-inline: 1px dotted var(--dot);
   background-image: radial-gradient(circle at 1px 1px, #2b2b30 1px, transparent 1.4px); background-size: 6px 6px;
 }
-@media (max-width: 639px) { .strip { height: 20px; } }
+@media (max-width: 639px) { .strip { height: 14px; } }
 
 /* ---------- Type ---------- */
 .label { display: block; font: 500 11px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.16em; color: var(--quiet); }
 .h1 { font-size: clamp(42px, 6.1vw, 86px); font-weight: 300; letter-spacing: -0.048em; line-height: 1.03; color: var(--fg); text-wrap: balance; }
-.h2 { font-size: clamp(30px, 3.3vw, 46px); font-weight: 300; letter-spacing: -0.035em; line-height: 1.12; color: var(--fg); text-wrap: balance; }
+.h2 { font-size: clamp(28px, 2.8vw, 40px); font-weight: 300; letter-spacing: -0.035em; line-height: 1.12; color: var(--fg); text-wrap: balance; }
 .h3 { font-size: clamp(20px, 1.7vw, 23px); font-weight: 400; letter-spacing: -0.018em; line-height: 1.35; color: var(--fg); text-wrap: pretty; }
 .mute { color: var(--quiet); }
 @media (min-width: 1550px) {
   .h1 { font-size: clamp(86px, 4.7vw, 114px); }
-  .h2 { font-size: clamp(46px, 2.55vw, 62px); }
+  .h2 { font-size: clamp(40px, 2.2vw, 54px); }
   .h3 { font-size: clamp(23px, 1.25vw, 29px); }
   .label { font-size: clamp(11px, .6vw, 13px); }
 }
 p { text-wrap: pretty; }
 
-.head { padding: clamp(52px, 6.4vw, 92px) var(--pad) clamp(36px, 4.4vw, 64px); }
+.head { padding: clamp(32px, 2.8vw, 48px) var(--pad) clamp(20px, 1.8vw, 30px); }
 .head .h2 { margin-top: 12px; max-width: 24em; }
 
 /* ---------- Controls ---------- */
@@ -95,20 +95,10 @@ p { text-wrap: pretty; }
 .more span { transition: transform .15s; }
 .more:hover span { transform: translateX(3px); }
 
-.tag {
-  display: inline-block; font: 500 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em;
-  color: var(--quiet); border: 1px solid var(--line-strong); border-radius: 2px; padding: 4px 6px; white-space: nowrap;
-}
 .kbd {
   display: inline-flex; align-items: center; font: 500 11.5px/1.4 var(--font-mono); color: var(--dim);
   border: 1px solid var(--line-strong); border-radius: 2px; padding: 2px 6px; white-space: nowrap;
 }
-
-/* Ruled lists with small square bullets. */
-.ruled li { display: grid; grid-template-columns: 5px 1fr; gap: 12px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); font-size: var(--small); color: var(--dim); }
-.ruled li:last-child { border-bottom: 1px solid var(--line); }
-.ruled li::before { content: ""; width: 5px; height: 5px; background: var(--quiet); transform: translateY(-2px); }
-.ruled .tag { margin-left: 4px; vertical-align: 1px; }
 
 /* 50% checker, the planet's stippled terminator. */
 .dither-50 { background: conic-gradient(var(--bg) 25%, transparent 0 50%, var(--bg) 0 75%, transparent 0) 0 0 / 2px 2px; }

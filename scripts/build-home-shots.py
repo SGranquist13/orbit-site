@@ -21,7 +21,8 @@ for name, spec in shots.items():
     for variant in ("d", "m", "s"):
         if variant not in spec:
             continue
-        for i, frame in enumerate(spec["frames"]):
+        # "sFrames" gives the phone its own still instead of the demo's frames.
+        for i, frame in enumerate(spec.get("sFrames", spec["frames"]) if variant == "s" else spec["frames"]):
             src = Image.open(RAW / f"{frame}.png").convert("RGB")
             if "card" in spec:
                 c = boxes[spec["card"]]

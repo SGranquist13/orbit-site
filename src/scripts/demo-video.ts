@@ -125,10 +125,12 @@ export function initDemoVideos() {
   const follow = () => {
     if (document.fullscreenElement) return;
     const playing = players.find((p) => !p.video.paused);
-    if (playing && playing.seen() >= 0.45) return;
+    if (playing && playing.seen() > 0.85) return;
+    const next = held || calm.matches || document.hidden ? undefined : players.filter((p) => p.waiting).sort((a, b) => a.away() - b.away())[0];
+    // A window on its way out plays on until the next one is nearly all in view.
+    if (!next && playing && playing.seen() >= 0.45) return;
     if (playing && !playing.win.querySelector(".inline")) playing.video.pause();
-    if (held || calm.matches || document.hidden) return;
-    players.filter((p) => p.waiting).sort((a, b) => a.away() - b.away())[0]?.play();
+    next?.play();
   };
   const players = [...document.querySelectorAll<HTMLVideoElement>("video[data-src]")].map((v) => new Player(v, hold, solo, () => setTimeout(follow, 600)));
   document.addEventListener("fullscreenchange", () => players.forEach((p) => p.leaveFullscreen()));

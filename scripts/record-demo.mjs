@@ -141,7 +141,8 @@ const data = await record({
     await read("does not add a second", "toHaveLength(1)", 1900);
 
     mark("ship");
-    await click(p.getByText(/^Let admins resend an invit/).first(), .4, 900);
+    await click(p.getByRole("button", { name: /^(Go )?back/i }).first(), .5, 900); // from the review to the chat
+    await p.getByPlaceholder("Ask for a change").waitFor();
     await wait(900);
     await click(p.getByRole("button", { name: /^Ship/ }).first());
     await wait(500);

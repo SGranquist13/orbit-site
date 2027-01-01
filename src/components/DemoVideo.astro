@@ -12,8 +12,8 @@ import data from "../data/demo-video.json";
 const { class: className = "" } = Astro.props as { class?: string };
 const still = await getImage({ src: poster, width: 1680, format: "webp", quality: 80 });
 const names: Record<keyof typeof data.marks, string> = {
-  task: "Describe the task", build: "The agent builds it", pr: "Open a pull request",
-  review: "Review the code", fix: "The agent fixes it", merge: "Check and merge",
+  task: "Describe the task", build: "The agent builds it", review: "Review the changes",
+  fix: "The agent fixes it", check: "Check the fix", ship: "Ship and merge",
 };
 const steps = Object.entries(data.marks).map(([key, at]) => ({ at, name: names[key as keyof typeof names] }));
 const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length % 60)).padStart(2, "0")}`;
@@ -24,7 +24,7 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
     {steps.map((s, i) => <li><button type="button" data-at={s.at}><span class="n">{i + 1}</span>{s.name}<i aria-hidden="true"></i></button></li>)}
   </ol>
   <div class="dv-screen">
-    <video data-src={video} poster={still.src} width="2240" height="1260" muted playsinline preload="none" aria-label="Silent screen recording of Orbit with sample data. A developer asks for a way to resend expired invites. The agent builds it, Orbit’s own check passes, and a pull request opens. The developer reads the four files in Orbit’s review, and comments that the change would list the same person twice. The agent fixes that, pushes and replies on the comment. The developer looks at only what changed since the review, then merges."></video>
+    <video data-src={video} poster={still.src} width="2240" height="1260" muted playsinline preload="none" aria-label="Silent screen recording of Orbit with sample data. A developer asks for a way to resend expired invites. The agent builds it and Orbit’s own check passes. The developer opens the changes, reads the four files, and comments that this would list the same person twice. The comment goes to the agent, which fixes it and adds a test. The developer reads the fix, then opens a pull request, waits for its checks and merges."></video>
     <noscript><a class="dv-plain" href={video}>Watch one task, start to merge</a></noscript>
     <div class="dv-still"><Media name="hero-phone" eager sizes="94vw" alt="Orbit’s Ship panel: the pull request is ready to merge and 7 checks passed." /></div>
     <button type="button" class="dv-play" hidden><svg viewBox="0 0 8 9" aria-hidden="true"><path d="M0 0l8 4.5L0 9z" /></svg><span><b>Watch one task, start to merge</b> {clock}</span></button>

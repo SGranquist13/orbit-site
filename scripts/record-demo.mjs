@@ -1,20 +1,18 @@
-// The home page's main video: one small change, from typing the task to merging it, with a careful review of
-// the pull request in between. node scripts/record-demo.mjs (see record-lib.mjs)
+// The home page's main video: one small change, from typing the task to merging it, reviewed by the developer
+// before it becomes a pull request. Every click is one the work needs. node scripts/record-demo.mjs (see record-lib.mjs)
 import { writeFileSync } from "node:fs";
 import { demo } from "./demo-task.mjs";
 import { record } from "./record-lib.mjs";
 
-const task = `if (/address-comments/.test(text)) return {
+const scripts = `if (/Review comments on your changes/.test(text)) return {
     tools: [
-      ["Bash", { command: "gh pr view 831 --json number,url" }, "831"],
       ["Read", { file_path: "src/invites/resend.ts" }, "…"],
       ["Edit", { file_path: "src/invites/resend.ts" }, "ok"],
       ["Edit", { file_path: "src/invites/resend.test.ts" }, "ok"],
       ["Bash", { command: "bun test src/invites" }, "4 pass, 0 fail"],
-      ["Bash", { command: "git push" }, "ok"],
     ],
-    reply: "Fixed and pushed b7d03e5. Resending now renews the same invite, and a new test covers it. I replied on your comment and resolved it.",
-    after: () => window.__fix(),
+    reply: "You're right. Resending now renews the same invite, so nobody is listed twice. I added a test for that, and all 4 pass.",
+    after: () => { window.__version = 1; CHANGES[id] = window.__demo.list[1]; },
   };
   if (/resend an invite/i.test(text)) return {
     tools: [
@@ -27,7 +25,7 @@ const task = `if (/address-comments/.test(text)) return {
       ["Bash", { command: "bun test src/invites" }, "3 pass, 0 fail"],
     ],
     reply: "Admins can now resend an expired invite from the members list. It sends a fresh link by email. All 3 new tests pass.",
-    after: () => { CHANGES[id] = window.__demo.all1.map((f) => ({ path: f.path, additions: f.additions, deletions: f.deletions, untracked: f.status === "added" })); },
+    after: () => { window.__hero = id; window.__version = 0; CHANGES[id] = window.__demo.list[0]; },
   };
   if (/shipkit:ship/.test(text)`;
 
@@ -36,80 +34,53 @@ const edits = [
     ['turnChecks: "off"', 'turnChecks: "report"'], // off by default in the app
     ["!mockCheckTurns.get(workspaceId)", "false"],
     ["launchSend(w.id, text,", "(mockCheckPending.add(w.id), launchSend)(w.id, text,"],
-    ["mockCheckPending.add(id);", ""],
-    ["if (LAUNCH) launchSend(id, args.args,", "if (LAUNCH) (/address/.test(args.skillId) && mockCheckPending.add(id), launchSend)(id, args.args,"],
+    ["mockCheckPending.add(id);", "if (/^Review comments/.test(args.text ?? \"\")) mockCheckPending.add(id);"],
     ["emitAgentEvent(workspaceId, mockPlan(0));", "return;"],
     [/setTimeout\(\(\) => emitAgentEvent\(workspaceId, \{\s*type: "checks",([\s\S]*?)\}\), 0\)/, 'emitAgentEvent(workspaceId, { type: "checks", status: "running", command: "bun test", tail: null, attempt: 0, max: 2, durationMs: null }), setTimeout(() => emitAgentEvent(workspaceId, { type: "checks",$1}), 1800)'],
     ['command: "npm test"', 'command: "bun test"'],
     [/durationMs: 12(e3|000)/g, "durationMs: 1800"],
   ]],
   ["**/lib/mock-launch.ts*", [
-    ["if (/shipkit:ship/.test(text)", task],
+    ["if (/shipkit:ship/.test(text)", scripts],
     ["fix(invites): links last seven days", "feat(invites): resend an expired invite"],
     ["invite-link-expiry", "resend-invite"],
-    [/(number: HERO_PR,[\s\S]{0,400}?checks:\s*)\{[\s\S]*?\}/, "$1{ passed: 7, failed: 0, pending: 0, failing: [] }"],
-    [/(after: \(\) => \{\s*)(PRS\[id\] = \{\s*number: HERO_PR)/, "$1window.__ship(id); $2"],
-    ["CI is running.", ""],
-    // The mock ignores "Ready for review"; the app updates the pull request.
-    [/launchPr = \(id\) => PRS\[id\]/, "launchPr = (id) => PRS[id] && window.__ready ? { ...PRS[id], isDraft: false } : PRS[id]"],
+    [/(number: HERO_PR,[\s\S]{0,400}?checks:\s*)\{[\s\S]*?\}/, "$1{ passed: 4, failed: 0, pending: 3, failing: [] }"],
+    // The mock ignores "Ready for review" and never finishes CI; GitHub does both.
+    [/launchPr = \(id\) => PRS\[id\]/, "launchPr = (id) => PRS[id] && window.__ready ? { ...PRS[id], isDraft: false, reviewDecision: \"\", ...(Date.now() - window.__ready > 2000 && { checks: { passed: 7, failed: 0, pending: 0, failing: [] } }) } : PRS[id]"],
     ["t + 450", "t + 620"], ["t += 700", "t += 800"], ["i * 60", "i * 45"],
   ]],
   ["**/lib/review/mock.ts*", [
-    ["const prs = seed();", "const prs = seed(); window.__setup(prs, basePr);"],
-    ["return clone(queue);", "return clone(window.__item ? [window.__item, ...queue] : queue);"],
-    ["const pr = get(a.repo, 842);", "if (window.__item) return clone(window.__demo.since); const pr = get(a.repo, 842);"],
+    [/(case "local_review": \{[\s\S]*?"Workspace not found";)/, "$1 if (a.workspaceId === window.__hero) { window.__root = root; return clone({ workspaceId: a.workspaceId, root, baseSha: \"base0001\", headSha: \"head0001\", dirty: true, files: window.__demo.list[window.__version] }); }"],
+  ]],
+  ["**/lib/code/mock.ts*", [
+    ['case "code_read_file": {', 'case "code_read_file": { const shown = a.root === window.__root && window.__demo.text[window.__version][a.rel]; if (shown) return window.__file(shown);'],
+    ['case "code_file_at": {', 'case "code_file_at": { if (a.root === window.__root && a.rel in window.__demo.base) return window.__demo.base[a.rel];'],
   ]],
 ];
 
-// Runs in the page: the sample pull request, what Ship adds to the queue, and what the agent's fix changes.
 const init = (d) => {
   window.__demo = d;
-  const title = "feat(invites): resend an expired invite", now = () => new Date().toISOString();
-  let pr;
-  window.__setup = (prs, basePr) => {
-    const detail = basePr("acme/relay", 831, title, "you", d.v1, structuredClone(d.all1));
-    Object.assign(detail, {
-      headRef: "you/resend-invite", reviewDecision: "", checks: { passed: 7, failed: 0, pending: 0, failing: [] },
-      commits: [{ oid: d.v1, message: title, author: "you", committedAt: now(), parentOid: d.base }],
-      body: "Admins can resend an invite that has expired.",
-    });
-    pr = { detail, blobs: new Map(d.blobs) };
-    prs.set("acme/relay#831", pr);
-  };
-  window.__ship = (id) => {
-    pr.detail.workspaceId = id;
-    window.__item = { repo: "acme/relay", number: 831, title, url: pr.detail.url, author: "you", updatedAt: now(), isDraft: false, reviewDecision: "", sources: ["mine"] };
-  };
-  window.__fix = () => {
-    const x = pr.detail;
-    x.viewerLastReviewSha = d.v1;
-    x.headSha = d.v2;
-    x.files = structuredClone(d.all2).map((f) => ({ ...f, viewed: !d.since.some((s) => s.path === f.path) }));
-    x.commits.push({ oid: d.v2, message: "fix: address review feedback", author: "you", committedAt: now(), parentOid: d.v1 });
-    for (const t of x.threads) {
-      t.comments.push({ id: 9901, author: "you", avatarUrl: "", body: "Renews the same invite now, in b7d03e5.", createdAt: now(), isMine: true });
-      t.isResolved = true;
-    }
-  };
+  window.__file = (text) => ({ text, mtime: text.length, size: text.length, binary: false, tooLarge: false });
+  // The app looks at running checks every 20 seconds; the video does not wait that long.
+  const every = window.setInterval;
+  window.setInterval = (f, ms, ...r) => every(f, ms === 20000 ? 700 : ms, ...r);
 };
 
 const data = await record({
   name: "orbit-demo", query: "?seed=launch&ws=w3", width: 1280, height: 720, out: 2240, poster: true, edits, init, arg: demo, start: [900, 560],
-  async setup({ p, wait }) { await p.keyboard.press("Control+n"); await wait(1000); },
-  async story({ p, wait, go, over, click, press, type, mark }) {
+  async setup({ p, wait }) { await p.keyboard.press("Control+n"); await p.waitForTimeout(1000); },
+  async story({ p, wait, go, click, over, press, type, mark }) {
     const row = (text) => p.locator("[data-review-diff] .rv-row").filter({ hasText: text }).first();
-    // Reading: the pointer rests beside each line for about as long as it takes to read it.
-    const read = async (...lines) => {
-      for (const [text, ms] of lines) {
-        const line = row(text).locator(".rv-text");
-        const b = await line.boundingBox();
-        const width = Math.min(b.width, text.length * 7.4 + 60);
-        await go(b.x + Math.min(width + 24, 560), b.y + b.height * .6, 420);
-        await wait(ms);
-      }
+    // Reading: the pointer rests in the empty space beside the code and sinks slowly down the lines being read.
+    const read = async (from, to, ms, x = 1040) => {
+      const a = await row(from).boundingBox(), b = await row(to).boundingBox();
+      await go(x, a.y + 12, 650);
+      await wait(300);
+      await go(x - 24, b.y + 12, ms);
+      await wait(350);
     };
-    const file = async (name) => { await click(p.getByRole("button", { name: new RegExp(`${name.replace(/\./g, "\\.")}$`) }).first().or(p.getByText(name, { exact: true }).first()).first(), .4, 600); await wait(700); };
-    const viewed = async () => { await click(p.getByTestId("review-viewed"), .5, 600); await wait(250); };
+    const file = async (name) => { await click(p.locator("[data-view=review]").getByText(name, { exact: true }).first(), .5, 650); await row("").waitFor(); await wait(350); };
+    const changes = async () => { await click(p.getByRole("button", { name: /^Changes/ }).first(), .5, 800); await row("").waitFor(); await wait(500); };
 
     mark("task");
     await wait(500);
@@ -117,97 +88,79 @@ const data = await record({
     await type("Let admins resend an invite when it has expired.");
     await wait(400);
     await click(p.getByRole("button", { name: "Start", exact: true }));
+
     mark("build");
-    await wait(200);
-    await go(1180, 400, 900);
+    await wait(300);
+    await go(1130, 330, 900);
     await p.locator('[data-checks="passed"]').waitFor({ timeout: 20000 });
-    await wait(1300);
-    mark("pr");
-    await click(p.getByRole("button", { name: /^Ship/ }).first());
-    await wait(600);
-    await click(p.getByRole("button", { name: /Ship: commit/ }));
-    await p.getByText("Opened draft PR").last().waitFor({ timeout: 20000 });
-    await wait(900);
-    await over(p.getByRole("button", { name: "Ready for review" }).first());
-    await p.evaluate(() => { window.__ready = true; });
-    await wait(240);
-    await press();
-    await wait(1200);
+    await wait(1600);
 
     mark("review");
-    await p.keyboard.press("Alt+6");
-    await wait(500);
-    await click(p.getByLabel("Open a pull request"), .3);
-    await type("#831", 90);
-    await wait(300);
-    await p.keyboard.press("Enter");
-    await p.locator("[data-review-diff]").waitFor();
-    await wait(900);
-    await file("invites.ts");
-    await read(["import { resendInvite }", 500], ['"/invites/:id/resend"', 700], ["requireUser(req);", 300], ["return resendInvite", 800]);
-    await viewed();
+    await changes();
+    await read("import { resendInvite }", "return resendInvite", 2400);
     await file("resend.ts");
-    await read(["Email a fresh link", 600], ["export async function resendInvite", 600], ["db.invites.find", 500], ["Invite not found", 500], ["await requireAdmin", 900], ["This invite still works", 900], ["const fresh = await createInvite", 1500], ["await sendInviteEmail", 500], ["return fresh", 400], ["const fresh = await createInvite", 900]);
+    await read("Email a fresh link", "Invite not found", 2000);
+    await read("await requireAdmin", "This invite still works", 1500);
+    // Something is off: it makes a new invite. Look at where that comes from, then back.
     const line = row("const fresh = await createInvite");
-    await line.hover({ trial: true });
-    await over(line.locator(".rv-sign"), .5, 600);
-    await wait(350);
+    await over(line.locator(".rv-text"), .55, 700);
+    await wait(1300);
+    await over(row("import { createInvite").locator(".rv-text"), .3, 700);
+    await wait(900);
+    await over(line.locator(".rv-text"), .55, 700);
+    await wait(900);
+    await over(line.locator(".rv-sign"), .5, 700);
+    await wait(300);
     await press();
     await wait(500);
-    await type("This adds a second invite and leaves the expired one, so the same person is listed twice. Renew the existing invite instead?", 30);
-    await wait(700);
-    await click(p.getByRole("button", { name: "Add review comment" }));
-    await wait(1100);
-    await file("resend.test.ts");
-    await read(["an admin can resend", 700], ["toBeGreaterThan", 600], ["a member cannot resend", 700], ["still works is left alone", 700]);
-    await viewed();
-    await file("PendingInvites.tsx");
-    await read(["onResend: (id", 500], ["isExpired(invite) && (", 700], ["<button onClick", 900]);
-    await viewed();
-    await click(p.getByTestId("review-submit-open"));
-    await wait(900);
-    await click(p.getByTestId("review-submit"));
-    await wait(1200);
-
-    mark("fix");
-    await click(p.getByTestId("review-menu"));
-    await wait(350);
-    await click(p.getByRole("menuitem", { name: "Workspace" }), .3, 500);
-    await wait(700);
-    await click(p.locator("textarea").last(), .25);
-    await type("/address", 60);
-    await wait(700);
-    await p.keyboard.press("Enter");
+    await type("This makes a second invite and leaves the expired one, so they'd be listed twice. Can you renew the existing invite instead?", 32);
     await wait(600);
-    await p.keyboard.press("Enter");
-    await go(1180, 400, 800);
-    await p.getByText("resolved it").last().waitFor({ timeout: 20000 });
-    await p.locator('[data-checks="passed"]').last().waitFor();
-    await wait(1300);
-    await p.screenshot({ path: "media/home/hero-phone.png" }); // the phone's still: the Ship panel
-    await wait(1100);
-
-    mark("merge");
-    await p.keyboard.press("Alt+6");
-    await wait(500);
-    await click(p.getByTestId("review-menu"));
-    await wait(300);
-    await click(p.getByRole("menuitem", { name: "Reload" }), .3, 500);
+    await click(p.getByRole("button", { name: "Add comment", exact: true }));
     await wait(900);
-    await over(p.getByTestId("review-range"));
-    await wait(350);
-    await p.getByTestId("review-range").selectOption("since");
-    await wait(900);
-    await file("resend.ts");
-    await read(["db.invites.update(inviteId", 1100], ["token: newToken()", 700], ["expiresAt: Date.now()", 900]);
     await file("resend.test.ts");
-    await read(["does not add a second", 900], ["toHaveLength(1)", 1100]);
-    await click(p.getByTestId("review-merge"));
+    await read("an admin can resend", "sentEmails()", 1500);
+    await read("a member cannot resend", "live.id", 2000);
+    await file("PendingInvites.tsx");
+    await read("onResend: (id", "<button onClick", 2400);
+
+    await click(p.getByTestId("review-send-agent"), .5, 800);
+    mark("fix");
+    await wait(500);
+    await go(1130, 330, 900);
+    await p.waitForFunction(() => window.__version === 1, null, { timeout: 20000 }); // the agent has finished
+    await p.waitForTimeout(600); // and the new check has started
+    await p.waitForFunction(() => [...document.querySelectorAll("[data-checks]")].at(-1)?.dataset.checks === "passed");
+    await wait(1900);
+
+    mark("check");
+    await changes();
+    await file("resend.ts");
+    await read("db.invites.update(inviteId", "await sendInviteEmail", 2000);
+    await wait(500);
+    await file("resend.test.ts");
+    await read("does not add a second", "toHaveLength(1)", 1900);
+
+    mark("ship");
+    await click(p.getByText(/^Let admins resend an invit/).first(), .4, 900);
     await wait(900);
-    await click(p.getByTestId("review-merge-confirm"));
+    await click(p.getByRole("button", { name: /^Ship/ }).first());
+    await wait(500);
+    await click(p.getByRole("button", { name: /Ship: commit/ }));
+    const ready = p.getByRole("button", { name: "Ready for review" }).first();
+    await ready.waitFor({ timeout: 20000 });
+    await wait(1000);
+    await over(ready);
+    await wait(240);
+    await p.evaluate(() => { window.__ready = Date.now(); });
+    await press();
+    await p.getByText("Ready to merge").first().waitFor();
+    await wait(600);
+    if (!process.env.DRY) await p.screenshot({ path: "media/home/hero-phone.png" }); // the phone's still: the Ship panel
+    await wait(900);
+    await click(p.getByRole("button", { name: /merge$/i }).first());
     await p.getByText("Merged", { exact: true }).first().waitFor();
-    await go(900, 560, 900);
+    await go(760, 420, 900);
     await wait(2400);
   },
 });
-if (!process.exitCode) writeFileSync("src/data/demo-video.json", JSON.stringify(data, null, 2) + "\n");
+if (!process.exitCode && !process.env.DRY) writeFileSync("src/data/demo-video.json", JSON.stringify(data, null, 2) + "\n");

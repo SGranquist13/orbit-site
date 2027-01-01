@@ -1,5 +1,5 @@
 // The sample change in the home page's review video: admins can resend an expired invite. The first version
-// passes its tests but leaves the old invite behind; the second is what the agent pushes after the review.
+// passes its tests but leaves the old invite behind; the second is the agent's fix after the review.
 const api = (resend) => `import { Router } from "../router";
 import { requireUser } from "../auth/guards";
 import { createInvite } from "../invites/create";
@@ -89,8 +89,6 @@ ${on ? `          {isExpired(invite) && (
 }
 `;
 
-export const BASE = "mb0000000000000000000000000000000000base"; // the mock's merge base
-export const V1 = "4f1c9a2e00000000000000000000000000000000", V2 = "b7d03e5100000000000000000000000000000000";
 const files = {
   "src/api/invites.ts": [api(false), api(true), api(true)],
   "src/invites/resend.test.ts": [null, test(false), test(true)],
@@ -104,9 +102,7 @@ const stat = (a, b) => {
   for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) t[i][j] = x[i] === y[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
   return { additions: y.length - t[0][0], deletions: x.length - t[0][0] };
 };
-const between = (i, j) => Object.entries(files).filter(([, v]) => v[i] !== v[j])
-  .map(([path, v]) => ({ path, previousPath: null, ...stat(v[i], v[j]), status: v[i] === null ? "added" : "modified", viewed: false }));
-export const demo = {
-  base: BASE, v1: V1, v2: V2, all1: between(0, 1), all2: between(0, 2), since: between(1, 2),
-  blobs: Object.entries(files).flatMap(([p, v]) => [[`${BASE}:${p}`, v[0]], [`${V1}:${p}`, v[1]], [`${V2}:${p}`, v[2]]]),
-};
+const since = (v) => Object.entries(files).map(([path, f]) => ({ path, ...stat(f[0], f[v]), untracked: f[0] === null }));
+/** What the chat changed, before [0] and after [1] the review: the file list and every file's text. */
+export const demo = { base: Object.fromEntries(Object.entries(files).map(([p, f]) => [p, f[0]])), list: [since(1), since(2)],
+  text: [1, 2].map((v) => Object.fromEntries(Object.entries(files).map(([p, f]) => [p, f[v]]))) };

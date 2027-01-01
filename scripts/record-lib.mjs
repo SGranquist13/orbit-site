@@ -6,6 +6,8 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 
 const URL_ = process.env.ORBIT_URL ?? "http://localhost:1556/";
 const OUT = "src/assets/video";
+// DRY=1 runs the story fast and writes only media/dry-*.mp4, to check it before a real recording.
+const DRY = !!process.env.DRY, SPEED = DRY ? 5 : 1;
 
 /** `edits` change the mock's served source, as [glob, [[from, to], …]]. Each of `crops` ([x, y, w, h] in app
  * pixels) becomes its own file, as wide as `out`; "-s" is the phone's. */
@@ -47,12 +49,12 @@ export async function record({ name, query, width, height, crops = { "": [0, 0, 
     await route.fulfill({ response: r, body });
   });
 
-  const wait = (ms) => p.waitForTimeout(ms);
+  const wait = (ms) => p.waitForTimeout(ms / SPEED);
   let pos = start;
   const go = async (x, y, ms = 750) => {
     const [x0, y0] = pos, t0 = Date.now();
     for (let k = 0; k < 1;) {
-      k = Math.min(1, (Date.now() - t0) / ms);
+      k = Math.min(1, ((Date.now() - t0) * SPEED) / ms);
       const e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
       await p.mouse.move(x0 + (x - x0) * e, y0 + (y - y0) * e);
       await wait(8);
@@ -62,7 +64,7 @@ export async function record({ name, query, width, height, crops = { "": [0, 0, 
   const press = async () => { await p.mouse.down(); await wait(70); await p.mouse.up(); };
   const over = async (l, fx = .5, ms) => { const b = await l.boundingBox(); if (!b) throw new Error(`not on screen: ${l}`); await go(b.x + b.width * fx, b.y + b.height * .55, ms); };
   const click = async (l, fx, ms) => { await l.waitFor(); await over(l, fx, ms); await wait(240); await press(); };
-  const type = (s, delay = 38) => p.keyboard.type(s, { delay });
+  const type = (s, delay = 38) => p.keyboard.type(s, { delay: delay / SPEED });
 
   await p.goto(URL_ + query);
   await wait(2500);
@@ -98,9 +100,9 @@ export async function record({ name, query, width, height, crops = { "": [0, 0, 
   for (const [suffix, crop] of Object.entries(crops)) {
     const [x, y, w, h] = crop.map((n) => Math.round(n * 2));
     const width2 = Math.min(out, w) & ~1, height2 = Math.round(width2 * h / w / 2) * 2;
-    const to = failed ? `media/error-${name}${suffix}.mp4` : `${OUT}/${name}${suffix}.mp4`;
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", `${tmp}/list.txt`, "-ss", (t0 - frames[0]).toFixed(3), "-vf", `fps=30,crop=${w}:${h}:${x}:${y},scale=${width2}:${height2}:flags=lanczos,format=yuv420p`, "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-tune", "animation", "-movflags", "+faststart", "-an", to], { stdio: "inherit" });
-    if (!failed && poster) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", to, "-frames:v", "1", `${OUT}/${name}${suffix}-poster.png`], { stdio: "inherit" });
+    const to = failed || DRY ? `media/${DRY ? "dry" : "error"}-${name}${suffix}.mp4` : `${OUT}/${name}${suffix}.mp4`;
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", `${tmp}/list.txt`, "-ss", (t0 - frames[0]).toFixed(3), "-vf", `fps=30,crop=${w}:${h}:${x}:${y},scale=${width2}:${height2}:flags=lanczos,format=yuv420p`, "-c:v", "libx264", "-preset", DRY ? "ultrafast" : "medium", "-crf", "21", "-tune", "animation", "-movflags", "+faststart", "-an", to], { stdio: "inherit" });
+    if (!failed && !DRY && poster) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", to, "-frames:v", "1", `${OUT}/${name}${suffix}-poster.png`], { stdio: "inherit" });
   }
   rmSync(tmp, { recursive: true, force: true });
   console.log(name, failed ? "FAILED" : "done", `${length}s`);

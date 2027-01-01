@@ -1,11 +1,11 @@
 {
-  "length": 116.7,
+  "length": 99.5,
   "marks": {
     "task": 0,
-    "build": 5.93,
-    "pr": 17.32,
-    "review": 25.82,
-    "fix": 78.1,
-    "merge": 93.09
+    "build": 5.89,
+    "review": 17.16,
+    "fix": 59.88,
+    "check": 68.65,
+    "ship": 80.49
   }
 }

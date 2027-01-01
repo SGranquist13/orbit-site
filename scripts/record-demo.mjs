@@ -67,7 +67,7 @@ const init = (d) => {
 };
 
 const data = await record({
-  name: "orbit-demo", query: "?seed=launch&ws=w3", width: 1280, height: 720, out: 2240, poster: true, edits, init, arg: demo, start: [900, 560],
+  name: "orbit-demo", query: "?seed=launch&ws=w3", width: 1280, height: 720, out: 2240, poster: true, edits, init, arg: demo, start: [1130, 300],
   async setup({ p, wait }) { await p.evaluate(() => import("/src/components/review/ReviewView.tsx")); await p.keyboard.press("Control+n"); await p.waitForTimeout(1000); },
   async story({ p, wait, go, click, over, press, type, mark }) {
     const row = (text) => p.locator("[data-review-diff] .rv-row").filter({ hasText: text }).first();

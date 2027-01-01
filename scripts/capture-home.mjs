@@ -62,7 +62,7 @@ const card = async (p, heading, name) => {
 
 const jobs = {
   async toolbox() {
-    const p = await open("?seed=launch&ws=w1&toolbox", 1040, 720);
+    const p = await open("?seed=launch&ws=w1&toolbox", 1040, 440);
     await p.getByText("Agent Toolbox").first().click();
     await p.getByText("Plan ready").first().click();
     await wait(p, 900);
@@ -79,11 +79,13 @@ const jobs = {
     await snap(p, "record-0");
   },
   async approval() {
-    const p = await open("?dashboard=busy", 960, 640);
-    await press(p, "Alt+1");
-    await p.getByRole("button", { name: "Answer" }).first().click();
-    await wait(p, 900);
-    await snap(p, "approval-0");
+    for (const [width, height, file] of [[960, 668, "approval-0"], [808, 692, "approval-0-phone"]]) {
+      const p = await open("?dashboard=busy", width, height);
+      await press(p, "Alt+1");
+      await p.getByRole("button", { name: "Answer" }).first().click();
+      await wait(p, 900);
+      await snap(p, file);
+    }
   },
   async mission() {
     const p = await open("?dashboard=busy", 960, 640);

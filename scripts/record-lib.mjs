@@ -68,7 +68,17 @@ export async function record({ name, query, width, height, crops = { "": [0, 0, 
 
   await p.goto(URL_ + query);
   await wait(2500);
-  const tools = { p, wait, go, over, click, press, type };
+  /** A smooth wheel turn of `dy` app px over `ms`. */
+  const scroll = async (dy, ms = 900) => {
+    for (let t0 = Date.now(), done = 0, k = 0; k < 1;) {
+      k = Math.min(1, ((Date.now() - t0) * SPEED) / ms);
+      const at = Math.round(dy * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
+      if (at !== done) await p.mouse.wheel(0, at - done);
+      done = at;
+      await wait(8);
+    }
+  };
+  const tools = { p, wait, go, over, click, press, type, scroll };
   await setup?.(tools);
   await p.mouse.move(...pos);
 

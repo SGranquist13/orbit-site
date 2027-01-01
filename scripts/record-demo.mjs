@@ -1,5 +1,5 @@
 // The home page's main video: one small change, from typing the task to merging it, reviewed by the developer
-// before it becomes a pull request. Every click is one the work needs. node scripts/record-demo.mjs (see record-lib.mjs)
+// before it becomes a pull request and approved by a teammate before the merge. Every click is one the work needs. node scripts/record-demo.mjs (see record-lib.mjs)
 import { writeFileSync } from "node:fs";
 import { demo } from "./demo-task.mjs";
 import { record } from "./record-lib.mjs";
@@ -45,8 +45,8 @@ const edits = [
     ["fix(invites): links last seven days", "feat(invites): resend an expired invite"],
     ["invite-link-expiry", "resend-invite"],
     [/(number: HERO_PR,[\s\S]{0,400}?checks:\s*)\{[\s\S]*?\}/, "$1{ passed: 4, failed: 0, pending: 3, failing: [] }"],
-    // The mock ignores "Ready for review" and never finishes CI; GitHub does both.
-    [/launchPr = \(id\) => PRS\[id\]/, "launchPr = (id) => PRS[id] && window.__ready ? { ...PRS[id], isDraft: false, reviewDecision: \"\", ...(Date.now() - window.__ready > 2000 && { checks: { passed: 7, failed: 0, pending: 0, failing: [] } }) } : PRS[id]"],
+    // The mock never finishes CI and nobody in it reviews; on GitHub both happen.
+    [/launchPr = \(id\) => PRS\[id\]/, "launchPr = (id) => PRS[id] && window.__ready ? { ...PRS[id], ...(window.__approved && { reviewDecision: \"APPROVED\", reviewers: [{ login: \"maya\", state: \"approved\" }] }), ...(Date.now() - window.__ready > 2000 && { checks: { passed: 7, failed: 0, pending: 0, failing: [] } }) } : PRS[id]"],
     ["t + 450", "t + 620"], ["t += 700", "t += 800"], ["i * 60", "i * 45"],
   ]],
   ["**/lib/review/mock.ts*", [
@@ -61,9 +61,9 @@ const edits = [
 const init = (d) => {
   window.__demo = d;
   window.__file = (text) => ({ text, mtime: text.length, size: text.length, binary: false, tooLarge: false });
-  // The app looks at running checks every 20 seconds; the video does not wait that long.
+  // The app looks at running checks every 20 seconds and at a waiting review every minute; the video does not wait that long.
   const every = window.setInterval;
-  window.setInterval = (f, ms, ...r) => every(f, ms === 20000 ? 700 : ms, ...r);
+  window.setInterval = (f, ms, ...r) => every(f, ms === 20000 || ms === 60000 ? 700 : ms, ...r);
 };
 
 const data = await record({
@@ -154,8 +154,23 @@ const data = await record({
     await wait(240);
     await p.evaluate(() => { window.__ready = Date.now(); });
     await press();
+    await p.getByText("7 passed").first().waitFor();
+    await wait(900);
+
+    mark("approve"); // a teammate has to approve it before it can merge
+    const people = p.getByTestId("ship-reviewers");
+    await click(people.getByRole("button", { name: "Request", exact: true }));
+    await click(p.getByLabel("Reviewer to request"), .3, 500);
+    await type("maya");
+    await click(people.locator("form").getByRole("button", { name: "Request" }), .5, 500);
+    await p.getByText("Waiting for review").first().waitFor();
+    await wait(400);
+    await go(930, 420, 900);
+    await wait(2200);
+    await p.evaluate(() => { window.__approved = true; });
     await p.getByText("Ready to merge").first().waitFor();
-    await wait(600);
+    await over(people.getByText("Approved", { exact: true }), .5, 800);
+    await wait(900);
     if (!process.env.DRY) await p.screenshot({ path: "media/home/hero-phone.png" }); // the phone's still: the Ship panel
     await wait(900);
     await click(p.getByRole("button", { name: /merge$/i }).first());

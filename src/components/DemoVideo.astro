@@ -1,5 +1,5 @@
 ---
-/** The home page's video: one small change in Orbit, from the task to the merge, recorded by scripts/record-demo.mjs.
+/** The home page's video: one small change in Orbit, from the task to a teammate’s approval and the merge, recorded by scripts/record-demo.mjs.
     It plays once, silently, when the whole window is in view. The steps above it jump to their part.
     Phones get a still and open the video full screen. Without JavaScript there is a link to the file. */
 import { getImage } from "astro:assets";
@@ -13,7 +13,7 @@ const { class: className = "" } = Astro.props as { class?: string };
 const still = await getImage({ src: poster, width: 1680, format: "webp", quality: 80 });
 const names: Record<keyof typeof data.marks, string> = {
   task: "Describe the task", build: "The agent builds it", review: "Review the changes",
-  fix: "The agent fixes it", check: "Check the fix", ship: "Ship and merge",
+  fix: "The agent fixes it", check: "Check the fix", ship: "Open the PR", approve: "Get it approved",
 };
 const steps = Object.entries(data.marks).map(([key, at]) => ({ at, name: names[key as keyof typeof names] }));
 const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length % 60)).padStart(2, "0")}`;
@@ -24,15 +24,15 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
     {steps.map((s, i) => <li><button type="button" data-at={s.at}><span class="n">{i + 1}</span>{s.name}<i aria-hidden="true"></i></button></li>)}
   </ol>
   <div class="dv-screen">
-    <video data-src={video} poster={still.src} width="2240" height="1260" muted playsinline preload="none" aria-label="Silent screen recording of Orbit with sample data. A developer asks for a way to resend expired invites. The agent builds it and Orbit’s own check passes. The developer opens the changes, reads the four files, and comments that this would list the same person twice. The comment goes to the agent, which fixes it and adds a test. The developer reads the fix, then opens a pull request, waits for its checks and merges."></video>
+    <video data-src={video} poster={still.src} width="2240" height="1260" muted playsinline preload="none" aria-label="Silent screen recording of Orbit with sample data. A developer asks for a way to resend expired invites. The agent builds it and Orbit’s own check passes. The developer opens the changes, reads the four files, and comments that this would list the same person twice. The comment goes to the agent, which fixes it and adds a test. The developer reads the fix, then opens a pull request and asks a teammate, Maya, to review it. Merging stays off until Maya approves, then the developer merges."></video>
     <noscript><a class="dv-plain" href={video}>Watch one task, start to merge</a></noscript>
-    <div class="dv-still"><Media name="hero-phone" eager sizes="94vw" alt="Orbit’s Ship panel: the pull request is ready to merge and 7 checks passed." /></div>
+    <div class="dv-still"><Media name="hero-phone" eager sizes="94vw" alt="Orbit’s Ship panel: the pull request is ready to merge, 7 checks passed and Maya approved it." /></div>
     <button type="button" class="dv-play" hidden><svg viewBox="0 0 8 9" aria-hidden="true"><path d="M0 0l8 4.5L0 9z" /></svg><span><b>Watch one task, start to merge</b> {clock}</span></button>
   </div>
 </Win>
 
 <style is:global>
-  .dv-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .dv-steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
   .dv-steps li + li { border-left: 1px solid var(--line); }
   .dv-steps button { position: relative; display: flex; align-items: center; gap: 9px; width: 100%; height: 44px; padding: 0 14px; background: none; border: 0; color: var(--quiet); font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; }
   .dv-steps .n { font: 500 11px/1 var(--font-mono); }
@@ -48,9 +48,9 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
   .dv-play b { font-weight: 500; color: var(--fg); }
   .dv-play svg { flex: none; width: 11px; height: 12px; fill: var(--fg); }
   @media (max-width: 1023px) {
-    .dv-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .dv-steps li:nth-child(4) { border-left: 0; }
-    .dv-steps li:nth-child(n + 4) { border-top: 1px solid var(--line); }
+    .dv-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .dv-steps li:nth-child(5) { border-left: 0; }
+    .dv-steps li:nth-child(n + 5) { border-top: 1px solid var(--line); }
   }
   @media (max-width: 639px) {
     .dv-steps { display: none; }

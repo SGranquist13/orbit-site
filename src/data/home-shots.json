@@ -1,8 +1,8 @@
 {
   "hero": {"frames": ["hero-0", "hero-1", "hero-2", "hero-3", "hero-4", "hero-5", "hero-6", "hero-7", "hero-8"], "d": [0, 0, 1200, 570], "m": [232, 0, 968, 570], "s": [240, 52, 408, 372], "sFrames": ["hero-phone"]},
-  "toolbox": {"frames": ["toolbox-0", "toolbox-1", "toolbox-2", "toolbox-3", "toolbox-4", "toolbox-5"], "d": [486, 60, 470, 372]},
-  "approval": {"frames": ["approval-0", "approval-1", "approval-2"], "d": [256, 132, 430, 340]},
+  "toolbox": {"frames": ["toolbox-0", "toolbox-1", "toolbox-2", "toolbox-3", "toolbox-4", "toolbox-5"], "d": [480, 60, 560, 312], "s": [486, 60, 470, 372]},
+  "approval": {"frames": ["approval-0", "approval-1", "approval-2"], "d": [232, 56, 728, 406], "s": [256, 132, 430, 340]},
   "record": {"frames": ["record-0", "record-1", "record-2"], "card": "record-card", "d": [760, 400], "s": [576, 351]},
-  "mission": {"frames": ["mission"], "d": [232, 44, 430, 340]},
-  "code": {"frames": ["code"], "d": [300, 42, 430, 340]}
+  "mission": {"frames": ["mission"], "d": [232, 0, 728, 406], "s": [232, 44, 430, 340]},
+  "code": {"frames": ["code"], "d": [300, 42, 740, 412], "s": [300, 42, 430, 340]}
 }

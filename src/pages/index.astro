@@ -15,8 +15,7 @@ import { asset } from "../lib/url";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 // Display widths for the pictures: half, third and near-full of the frame.
-const HALF = "(min-width: 1550px) 40vw, (min-width: 1024px) 620px, 94vw";
-const QUARTER = "(min-width: 1550px) 21vw, (min-width: 1280px) 330px, (min-width: 640px) 46vw, 94vw";
+const HALF = "(min-width: 1550px) 44vw, (min-width: 1024px) 620px, 94vw";
 const area = (id: string) => asset(`features/#ch-${id}`);
 
 const products = [
@@ -69,7 +68,7 @@ const facts = [
 
 const steps = [
   { n: "01", title: "Start a task", body: "Write it in your own words, or start from a GitHub issue. Orbit cuts a fresh branch and worktree for Claude Code or Codex.", link: ["Chats and agents", area("agents")] },
-  { n: "02", title: "Check it", body: "Orbit can run your check command itself. The Inbox collects agents that asked a question, failed or finished.", link: ["The Inbox", area("inbox")] },
+  { n: "02", title: "Check it", body: "Turn on checks and Orbit runs your command itself, after each turn or before Ship. The Inbox collects agents that asked a question, failed or finished.", link: ["The Inbox", area("inbox")] },
   { n: "03", title: "Ship it", body: "Ship commits, pushes and opens a draft pull request. Merge waits for green checks.", link: ["Ship and GitHub", area("ship")] },
 ];
 
@@ -161,7 +160,7 @@ const faq = [
                 </div>
                 <h3 class="h3">{p.title} <span class="mute">{p.rest}</span></h3>
               </div>
-              <Shot class="rule-top" name={p.shot.name} title={p.shot.title} alt={p.shot.alt} demo={p.shot.demo} sizes={QUARTER} />
+              <Shot class="rule-top" name={p.shot.name} title={p.shot.title} alt={p.shot.alt} demo={p.shot.demo} sizes={HALF} />
             </article>
           ))}
         </div>
@@ -362,7 +361,6 @@ const faq = [
   .p-text .h3 { margin-top: 10px; font-size: clamp(18px, 1.25vw, 24px); }
   .product :global(.stage) { --stage-top: 18px; padding-inline: 18px; }
   @media (min-width: 640px) { .products { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1280px) { .products { grid-template-columns: repeat(4, minmax(0, 1fr)); } .p-text { padding-inline: 18px; } }
 
   /* ---------- Rows of three and two ---------- */
   .three, .two { grid-template-columns: minmax(0, 1fr); }
@@ -377,7 +375,9 @@ const faq = [
   .facts li + li { border-top: 1px dotted var(--dot); }
   .caveat { align-self: stretch; padding: 16px var(--pad) 8px; border-top: 1px dotted var(--dot); font-size: var(--small); color: var(--dim); }
   .record { display: flex; flex-direction: column; }
-  .record :global(.stage) { flex: 1; }
+  .record :global(.stage) { flex: 1; justify-content: center; padding-bottom: 32px; }
+  .record :global(.win) { border-bottom: 1px solid var(--line-strong); border-radius: var(--r); }
+  @media (max-width: 639px) { .record :global(.stage) { padding-bottom: 20px; } }
   .compare { padding: 14px var(--pad) 18px; }
   .compare .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 13px 0; border-top: 1px solid var(--line); }
   .compare .row:first-child, .compare .row-head + .row { border-top: 0; }

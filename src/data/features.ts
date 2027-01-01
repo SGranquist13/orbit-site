@@ -26,7 +26,7 @@ export const chapters: Chapter[] = [
     lead: "What was planned, what Orbit ran, who reviewed it and what is still open.",
     media: { shot: "orbit-record.png", crop: [23, 13, 54, 74], alt: "The Change record dialog: an approved plan, commands Orbit ran that passed, a review by a different agent, approval requests, and what is still open" },
     features: [
-      { title: "Change record", body: "The approved plan, what Orbit tested and reviewed, approval requests and what is still open. Save it, or copy it into a pull request. It shows what Orbit stored and what it can't show." },
+      { title: "Change record", body: "The approved plan, what Orbit tested and reviewed, who approved it on GitHub and what is still open. Save it, or copy it into a pull request. It shows what Orbit stored and what it can't show." },
       { title: "Checks before Ship", body: "Orbit runs your check command before Ship. Off, warn or block, with Ship anyway when you decide to." },
       { title: "A check command per repo", body: "Detected automatically or set by you, with a timeout. Installs dependencies once if a worktree needs them." },
       { title: "Checks after every turn", body: "Run your checks when a turn changed files, with optional automatic fix retries." },

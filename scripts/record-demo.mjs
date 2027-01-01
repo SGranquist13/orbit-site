@@ -46,7 +46,7 @@ const edits = [
     ["invite-link-expiry", "resend-invite"],
     [/(number: HERO_PR,[\s\S]{0,400}?checks:\s*)\{[\s\S]*?\}/, "$1{ passed: 4, failed: 0, pending: 3, failing: [] }"],
     // The mock never finishes CI and nobody in it reviews; on GitHub both happen.
-    [/launchPr = \(id\) => PRS\[id\]/, "launchPr = (id) => PRS[id] && window.__ready ? { ...PRS[id], ...(window.__approved && { reviewDecision: \"APPROVED\", reviewers: [{ login: \"maya\", state: \"approved\" }] }), ...(Date.now() - window.__ready > 2000 && { checks: { passed: 7, failed: 0, pending: 0, failing: [] } }) } : PRS[id]"],
+    [/launchPr = \(id\) => PRS\[id\]/, "launchPr = (id) => PRS[id] && window.__ready ? { ...PRS[id], ...(window.__approved && { reviewDecision: \"APPROVED\", reviewers: [{ login: \"maya\", state: \"approved\" }] }), ...(Date.now() - window.__ready > 7000 && { checks: { passed: 7, failed: 0, pending: 0, failing: [] } }) } : PRS[id]"],
     ["t + 450", "t + 620"], ["t += 700", "t += 800"], ["i * 60", "i * 45"],
   ]],
   ["**/lib/review/mock.ts*", [
@@ -68,7 +68,7 @@ const init = (d) => {
 
 const data = await record({
   name: "orbit-demo", query: "?seed=launch&ws=w3", width: 1280, height: 720, out: 2240, poster: true, edits, init, arg: demo, start: [900, 560],
-  async setup({ p, wait }) { await p.keyboard.press("Control+n"); await p.waitForTimeout(1000); },
+  async setup({ p, wait }) { await p.evaluate(() => import("/src/components/review/ReviewView.tsx")); await p.keyboard.press("Control+n"); await p.waitForTimeout(1000); },
   async story({ p, wait, go, click, over, press, type, mark }) {
     const row = (text) => p.locator("[data-review-diff] .rv-row").filter({ hasText: text }).first();
     // Reading: the pointer rests in the empty space beside the code and sinks slowly down the lines being read.
@@ -80,6 +80,8 @@ const data = await record({
       await wait(350);
     };
     const file = async (name) => { await click(p.locator("[data-view=review]").getByText(name, { exact: true }).first(), .5, 650); await row("").waitFor(); await wait(350); };
+    // Done with this file: tick it. The tick holds until the file changes again.
+    const viewed = async () => { await click(p.locator("[data-view=review] label").filter({ hasText: "Viewed" }).locator("input"), .5, 650); await wait(350); };
     const changes = async () => { await click(p.getByRole("button", { name: /^Changes/ }).first(), .5, 800); await row("").waitFor(); await wait(500); };
 
     mark("task");
@@ -98,6 +100,7 @@ const data = await record({
     mark("review");
     await changes();
     await read("import { resendInvite }", "return resendInvite", 2400);
+    await viewed();
     await file("resend.ts");
     await read("Email a fresh link", "Invite not found", 2000);
     await read("await requireAdmin", "This invite still works", 1500);
@@ -116,12 +119,14 @@ const data = await record({
     await type("This makes a second invite and leaves the expired one, so they'd be listed twice. Can you renew the existing invite instead?", 32);
     await wait(600);
     await click(p.getByRole("button", { name: "Add comment", exact: true }));
-    await wait(900);
+    await wait(900); // no tick here: this file has to change
     await file("resend.test.ts");
     await read("an admin can resend", "sentEmails()", 1500);
     await read("a member cannot resend", "live.id", 2000);
+    await viewed();
     await file("PendingInvites.tsx");
     await read("onResend: (id", "<button onClick", 2400);
+    await viewed();
 
     await click(p.getByTestId("review-send-agent"), .5, 800);
     mark("fix");
@@ -136,9 +141,12 @@ const data = await record({
     await changes();
     await file("resend.ts");
     await read("db.invites.update(inviteId", "await sendInviteEmail", 2000);
-    await wait(500);
+    await viewed();
     await file("resend.test.ts");
     await read("does not add a second", "toHaveLength(1)", 1900);
+    await viewed();
+    await click(p.getByTestId("review-mark-reviewed"), .5, 800);
+    await wait(800);
 
     mark("ship");
     await click(p.getByRole("button", { name: /^(Go )?back/i }).first(), .5, 900); // from the review to the chat
@@ -154,19 +162,19 @@ const data = await record({
     await wait(240);
     await p.evaluate(() => { window.__ready = Date.now(); });
     await press();
-    await p.getByText("7 passed").first().waitFor();
-    await wait(900);
+    await wait(500);
 
-    mark("approve"); // a teammate has to approve it before it can merge
+    mark("approve"); // a teammate has to approve it before it can merge; no need to wait for the checks to ask
     const people = p.getByTestId("ship-reviewers");
     await click(people.getByRole("button", { name: "Request", exact: true }));
     await click(p.getByLabel("Reviewer to request"), .3, 500);
     await type("maya");
     await click(people.locator("form").getByRole("button", { name: "Request" }), .5, 500);
-    await p.getByText("Waiting for review").first().waitFor();
-    await wait(400);
+    await people.getByText("Waiting", { exact: true }).waitFor();
+    await wait(300);
     await go(930, 420, 900);
-    await wait(2200);
+    await p.getByText("Waiting for review").first().waitFor();
+    await wait(2400);
     await p.evaluate(() => { window.__approved = true; });
     await p.getByText("Ready to merge").first().waitFor();
     await over(people.getByText("Approved", { exact: true }), .5, 800);

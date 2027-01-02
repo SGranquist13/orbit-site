@@ -6,7 +6,7 @@ const { title = "Orbit", class: className = "" } = Astro.props;
 ---
 
 <div class:list={["win", className]}>
-  <div class="bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="name">{title}</span></div>
+  <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name" aria-hidden="true">{title}</span></div>
   <div class="body"><slot /></div>
 </div>
 

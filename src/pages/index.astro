@@ -7,7 +7,6 @@ import Shot from "../components/Shot.astro";
 import Media from "../components/Media.astro";
 import Trust from "../components/Trust.astro";
 import Closing from "../components/Closing.astro";
-import OrbitArt from "../components/OrbitArt.astro";
 import GithubMark from "../components/GithubMark.astro";
 import DownloadIcon from "../components/DownloadIcon.astro";
 import { GITHUB_URL, RELEASES_URL, DOWNLOAD_URL, VERSION } from "../config";
@@ -97,21 +96,19 @@ const faq = [
         <div class="hero">
           <div class="hero-text">
             <h1 class="h1 enter">
-              <span>Run a fleet of coding agents.</span>
-              <span class="mute">Check it before you merge.</span>
+              <span>Hand off the work.</span>
+              <span class="mute">Keep the final say.</span>
             </h1>
             <p class="lead enter enter-2">
-              Orbit is a Windows app for Claude Code and Codex. Every task gets its own worktree, branch and agent, and you see what was run and reviewed before you merge it.
+              Orbit is a Windows app that runs Claude Code and Codex on your tasks, each in its own worktree. You read the change, and you choose when it merges.
             </p>
             <div class="ctas enter enter-3">
               <a class="btn btn-primary" href={DOWNLOAD_URL} {...ext}><DownloadIcon />Download for Windows</a>
               <a class="btn btn-secondary" href={GITHUB_URL} {...ext}><GithubMark size={17} />View on GitHub</a>
             </div>
+            <p class="hero-note enter enter-3">Free and open source. Uses the Claude Code and Codex logins you already have.</p>
           </div>
-          <div class="hero-art"><OrbitArt size="var(--art)" /></div>
-        </div>
-        <div class="stage-hero rule-top">
-          <DemoVideo class="hero-win" />
+          <div class="hero-stage"><DemoVideo /></div>
         </div>
         <ul class="cells works" aria-label="Works with">
           <li class="works-label"><span class="label">Works with</span></li>
@@ -311,31 +308,25 @@ const faq = [
   .label.strong { color: var(--fg); }
 
   /* ---------- Hero ---------- */
-  .hero { --art: min(340px, 26vw); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(24px, 2.2vw, 36px) var(--pad) clamp(24px, 2vw, 32px); }
-  .hero-text { min-width: 0; }
-  .hero .h1 { font-size: clamp(36px, 3.9vw, 58px); }
+  .hero { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); }
+  .hero-text { align-self: center; padding: 40px var(--pad); }
+  .hero .h1 { font-size: clamp(38px, 3.35vw, 68px); }
   .hero .h1 span { display: block; }
-  .lead { margin-top: 14px; max-width: 72ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; }
-  .hero .ctas { margin-top: 20px; }
-  .hero-art { flex: none; margin-block: -40px; }
-  .hero-art :global(.orbit-art) { height: var(--art); }
-  @media (min-width: 1550px) {
-    .hero { --art: min(21vw, 420px); }
-    .hero .h1 { font-size: clamp(60px, 3.5vw, 84px); }
-  }
-  @media (max-width: 899px) {
-    .hero { --art: 150px; flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
-    .hero-art { margin-block: -14px -8px; align-self: center; }
+  .lead { margin-top: 18px; max-width: 60ch; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.55; }
+  .hero .ctas { margin-top: 24px; }
+  .hero-note { margin-top: 16px; font-size: 13.5px; }
+  .hero-stage { display: flex; flex-direction: column; justify-content: center; padding: 40px 30px; border-left: 1px dotted var(--dot); background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
+  .hero-stage :global(.win) { border-bottom: 1px solid var(--line-strong); border-radius: var(--r); }
+  @media (max-width: 1199px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero .h1 { font-size: clamp(38px, 6vw, 58px); }
+    .hero-stage { border-left: 0; border-top: 1px dotted var(--dot); }
   }
   @media (max-width: 639px) {
-    .hero { --art: 132px; }
+    .hero-text { padding-block: 32px 28px; }
     .hero .ctas .btn { flex: 1 1 100%; }
+    .hero-stage { padding: 16px 12px; }
   }
-
-  .stage-hero { padding: 18px 40px 0; overflow: hidden; background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
-  .stage-hero :global(.hero-win) { max-width: 1640px; margin-inline: auto; }
-  @media (min-width: 1550px) { .stage-hero { padding-inline: var(--pad); } }
-  @media (max-width: 639px) { .stage-hero { padding: 16px 12px 0; } }
 
   .works { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .works li { display: flex; align-items: center; justify-content: center; min-height: 64px; font-size: 18px; font-weight: 500; letter-spacing: -0.015em; color: var(--dim); }

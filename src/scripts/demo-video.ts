@@ -13,6 +13,7 @@ class Player {
   readonly win: HTMLElement;
   readonly main: boolean;
   private small = document.createElement("button");
+  private full = document.createElement("button");
   private big: HTMLButtonElement | null;
   private steps: HTMLButtonElement[];
   private starts: number[];
@@ -27,7 +28,22 @@ class Player {
     video.controls = false;
     this.small.type = "button";
     this.small.className = "demo-toggle";
-    this.win.querySelector(".bar")!.append(this.small);
+    if (this.main) {
+      const tools = document.createElement("div");
+      tools.className = "dv-tools";
+      if (document.fullscreenEnabled) {
+        this.full.type = "button";
+        this.full.className = "demo-toggle";
+        this.full.textContent = "Full screen";
+        this.full.addEventListener("click", () => {
+          this.source();
+          void video.requestFullscreen().then(() => { video.controls = true; if (!video.ended) this.play(); }).catch(() => {});
+        });
+        tools.append(this.full);
+      }
+      tools.append(this.small);
+      this.win.querySelector(".bar")!.append(tools);
+    } else this.win.querySelector(".bar")!.append(this.small);
 
     this.big?.addEventListener("click", () => this.start());
     this.small.addEventListener("click", () => { if (video.paused) this.start(); else { hold(true); video.pause(); } });
@@ -69,7 +85,7 @@ class Player {
 
   label() {
     const v = this.video;
-    this.small.hidden = this.main && phone.matches;
+    this.small.hidden = this.full.hidden = this.main && phone.matches;
     this.small.innerHTML = v.ended ? `${PLAY}<span>Watch again</span>` : v.paused ? `${PLAY}<span>Play video</span>` : `${PAUSE}<span>Pause video</span>`;
     // The large button is the way in; once it has started, the small one is enough.
     if (this.big) this.big.hidden = !phone.matches && (!v.paused || v.currentTime > 0);
@@ -107,7 +123,9 @@ class Player {
   }
 
   leaveFullscreen() {
-    if (!this.main || !phone.matches || document.fullscreenElement === this.video || this.win.querySelector(".dv-screen.inline")) return;
+    if (!this.main || document.fullscreenElement === this.video) return;
+    if (!phone.matches) { this.video.controls = false; return; }
+    if (this.win.querySelector(".dv-screen.inline")) return;
     this.video.pause();
     this.video.controls = false;
     this.label();

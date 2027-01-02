@@ -32,9 +32,9 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
 </Win>
 
 <style is:global>
-  .dv-steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .dv-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
   .dv-steps li + li { border-left: 1px solid var(--line); }
-  .dv-steps button { position: relative; display: flex; align-items: center; gap: 9px; width: 100%; height: 44px; padding: 0 14px; background: none; border: 0; color: var(--quiet); font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; }
+  .dv-steps button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 11px; background: none; border: 0; color: var(--quiet); font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; }
   .dv-steps .n { font: 500 11px/1 var(--font-mono); }
   .dv-steps button:hover, .dv-steps button[aria-current] { color: var(--fg); }
   .dv-steps i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--fg); transform: scaleX(var(--p, 0)); transform-origin: left; }
@@ -47,11 +47,10 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
   .dv-play:hover { border-color: var(--quiet); }
   .dv-play b { font-weight: 500; color: var(--fg); }
   .dv-play svg { flex: none; width: 11px; height: 12px; fill: var(--fg); }
-  @media (max-width: 1023px) {
-    .dv-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .dv-steps li:nth-child(5) { border-left: 0; }
-    .dv-steps li:nth-child(n + 5) { border-top: 1px solid var(--line); }
-  }
+  .dv-steps li:nth-child(5) { border-left: 0; }
+  .dv-steps li:nth-child(n + 5) { border-top: 1px solid var(--line); }
+  .dv-steps li:last-child { grid-column: span 2; }
+  .dv-tools { grid-column: 3; justify-self: end; display: flex; gap: 12px; }
   @media (max-width: 639px) {
     .dv-steps { display: none; }
     .dv-still { display: block; }

@@ -12,8 +12,8 @@ const columns = [
       ["How it works", `${home}#how`],
       ["Code view", `${home}#ide`],
       ["Before you merge", `${home}#review`],
-      ["Access and data", `${home}#trust`],
-      ["Voice", `${home}#voice`],
+      ["Access and data", asset("access/")],
+      ["Voice", asset("features/#ch-craft")],
       ["Questions", `${home}#faq`],
     ],
   },
@@ -43,7 +43,7 @@ const columns = [
 <footer class="wrap">
   <div class="sec foot">
     <div class="col lead-col">
-      <p class="tagline">Run a fleet.<br />Check it<br /><span>before you merge.</span></p>
+      <p class="tagline">Hand off the work.<br /><span>Keep the final say.</span></p>
       <a class="btn btn-primary" href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">Download for Windows</a>
     </div>
     {columns.map((c) => (

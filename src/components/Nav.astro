@@ -1,27 +1,20 @@
 ---
 import GithubMark from "./GithubMark.astro";
 import Mark from "./Mark.astro";
-import { GITHUB_URL, DOWNLOAD_URL, RELEASES_URL, VERSION } from "../config";
+import { GITHUB_URL, DOWNLOAD_URL } from "../config";
 import { asset } from "../lib/url";
 
 const home = asset("");
 const onHome = Astro.url.pathname.replace(/\/$/, "") === home.replace(/\/$/, "");
 const at = (hash: string) => (onHome ? hash : `${home}${hash}`);
+const on = (path: string) => Astro.url.pathname.includes(`/${path}`);
 const links = [
-  { href: at("#how"), label: "How it works" },
-  { href: at("#features"), label: "Product" },
-  { href: at("#ide"), label: "Editor" },
-  { href: at("#review"), label: "Review" },
-  { href: at("#trust"), label: "Trust" },
-  { href: asset("features/"), label: "Features", current: !onHome },
+  { href: at("#how"), label: "How it works", current: false },
+  { href: at("#review"), label: "Review", current: false },
+  { href: asset("features/"), label: "Features", current: on("features") },
+  { href: asset("access/"), label: "Access and data", current: on("access") },
 ];
 ---
-
-<a class="bar" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
-  <span class="bar-tag">New</span>
-  <span class="bar-text">Orbit {VERSION}<span class="long">: Mission control, New chat and access choices</span></span>
-  <span class="bar-more">What’s new <span aria-hidden="true">→</span></span>
-</a>
 
 <header class="nav">
   <div class="wrap inner">
@@ -44,12 +37,6 @@ const links = [
 </header>
 
 <style>
-  .bar { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; background: var(--raised); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--fg); white-space: nowrap; }
-  .bar-tag { font: 500 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em; border: 1px solid var(--line-strong); border-radius: 2px; padding: 4px 6px; }
-  .bar-more { color: var(--quiet); border-left: 1px solid var(--line-strong); padding-left: 12px; }
-  .bar:hover .bar-more { color: var(--fg); }
-  @media (max-width: 639px) { .long { display: none; } }
-
   .nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px dotted var(--dot); }
   .inner { display: flex; align-items: center; gap: 44px; height: 64px; padding-inline: var(--pad); box-sizing: border-box; }
   .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--fg); font-weight: 600; font-size: 20px; letter-spacing: -0.03em; }
@@ -69,7 +56,7 @@ const links = [
     .menu summary { display: grid; place-content: center; gap: 6px; width: 44px; height: 44px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: var(--r); cursor: pointer; list-style: none; }
     .menu summary::-webkit-details-marker { display: none; }
     .menu summary span { width: 16px; height: 1px; background: var(--fg); }
-    .panel { position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-block: 1px solid var(--line-strong); padding: 4px 20px 12px; max-height: calc(100svh - 120px); overflow: auto; }
+    .panel { position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-block: 1px solid var(--line-strong); padding: 4px 20px 12px; max-height: calc(100svh - 76px); overflow: auto; }
     .panel a { display: flex; align-items: center; min-height: 52px; border-top: 1px dotted var(--dot); color: var(--fg); font-size: 17px; }
     .panel a:first-child { border-top: 0; }
   }

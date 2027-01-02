@@ -66,7 +66,7 @@ const stats = [
                 <h2 class="h2">{c.title}</h2>
                 <p>{c.lead}</p>
               </header>
-              <div class="stage">
+              <div class="stage" style={`--most:${Math.round(720 * c.aspect)}px`}>
                 <Win title={c.title}>
                   <div class="crop" style={`aspect-ratio:${c.aspect.toFixed(4)}`}>
                     <Picture
@@ -128,7 +128,9 @@ const stats = [
   .ch-head .h2 { font-size: clamp(27px, 2.7vw, 36px); }
   .ch-head p { margin-top: 12px; max-width: 60ch; }
   .stage { overflow: hidden; padding: 32px var(--pad) 0; border-top: 1px dotted var(--dot); background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
-  .crop { position: relative; overflow: hidden; width: 100%; max-height: 720px; }
+  /* At most 720px of picture: the window gets narrower instead of cutting it off. */
+  .stage :global(.win) { width: 100%; max-width: var(--most); margin-inline: auto; box-sizing: border-box; }
+  .crop { position: relative; overflow: hidden; width: 100%; }
   .crop :global(picture) { display: contents; }
   .crop :global(img) { position: absolute; left: 0; top: 0; max-width: none; height: auto; }
   .feats > li { padding: 22px var(--pad) 24px; }

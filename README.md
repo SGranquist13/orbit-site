@@ -1,6 +1,6 @@
 # Orbit marketing site
 
-Public product preview for Orbit desktop. The site describes Orbit desktop v0.5.0. Merge site changes for a release only after that release is published.
+Public product preview for Orbit desktop. The site describes Orbit desktop v0.6.0. Merge site changes for a release only after that release is published.
 
 ## Develop
 

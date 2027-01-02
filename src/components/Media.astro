@@ -50,13 +50,17 @@ const video = (suffix = "") => videos[`../assets/video/${name}${suffix}.mp4`]?.d
   .media video.on { opacity: 1; }
 
   .demo-toggle {
-    grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 7px; height: 28px; margin-right: -6px; padding: 0 8px;
-    background: transparent; border: 1px solid var(--line); border-radius: 2px; color: var(--quiet); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 2px; color: var(--quiet); cursor: pointer;
     font: 500 10.5px/1 var(--font-mono); white-space: nowrap; position: relative; z-index: 6;
   }
   .demo-toggle[hidden] { display: none; }
   .demo-toggle:hover { color: var(--fg); border-color: var(--line-strong); }
   .demo-toggle svg { width: 8px; height: 9px; fill: currentColor; }
+  /* Beside a card's name, or on the page under a window that has no card. */
+  .p-top .demo-toggle { margin: -4px 0 -4px auto; }
+  .products .product .p-top .demo-toggle + .arrow { margin-left: 0; }
+  .stage > .demo-toggle { align-self: flex-end; margin-top: 18px; }
   /* A 44px target without a taller bar. */
   .demo-toggle::after { content: ""; position: absolute; inset: -9px -6px; }
   @media (max-width: 639px) { .demo-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .demo-toggle { width: 32px; justify-content: center; padding: 0; } }

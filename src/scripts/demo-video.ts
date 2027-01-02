@@ -11,6 +11,10 @@ const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 class Player {
   readonly win: HTMLElement;
+  /** The window plus the controls around it. */
+  private box: HTMLElement;
+  private time: HTMLElement | null;
+  private name: string;
   readonly main: boolean;
   private small = document.createElement("button");
   private full = document.createElement("button");
@@ -21,19 +25,22 @@ class Player {
 
   constructor(readonly video: HTMLVideoElement, private hold: (v: boolean) => void, private solo: (p: Player) => void, private next: () => void) {
     this.win = video.closest<HTMLElement>(".win")!;
-    this.big = this.win.querySelector(".dv-play");
+    this.box = video.closest<HTMLElement>(".demo-video") ?? this.win;
+    this.time = this.box.querySelector(".dv-time");
+    this.name = this.win.querySelector(".name")?.textContent ?? "";
+    this.big = this.box.querySelector(".dv-play");
     this.main = !!this.big;
-    this.steps = [...this.win.querySelectorAll<HTMLButtonElement>(".dv-steps button")];
+    this.steps = [...this.box.querySelectorAll<HTMLButtonElement>(".dv-steps button")];
     this.starts = this.steps.map((b) => Number(b.dataset.at));
     video.controls = false;
     this.small.type = "button";
     this.small.className = "demo-toggle";
     if (this.main) {
-      const tools = document.createElement("div");
-      tools.className = "dv-tools";
+      const tools = this.box.querySelector(".dv-controls")!;
+      tools.prepend(this.small);
       if (document.fullscreenEnabled) {
         this.full.type = "button";
-        this.full.className = "demo-toggle";
+        this.full.className = "demo-toggle dv-full";
         this.full.textContent = "Full screen";
         this.full.addEventListener("click", () => {
           this.source();
@@ -41,9 +48,12 @@ class Player {
         });
         tools.append(this.full);
       }
-      tools.append(this.small);
-      this.win.querySelector(".bar")!.append(tools);
-    } else this.win.querySelector(".bar")!.append(this.small);
+    } else {
+      // Never inside the window: a button there reads as part of the app.
+      const arrow = this.win.closest(".product")?.querySelector(".p-top .arrow");
+      if (arrow) arrow.before(this.small);
+      else this.win.after(this.small);
+    }
 
     this.big?.addEventListener("click", () => this.start());
     this.small.addEventListener("click", () => { if (video.paused) this.start(); else { hold(true); video.pause(); } });
@@ -74,6 +84,8 @@ class Player {
   private paint() {
     const t = this.video.currentTime;
     const end = this.video.duration || Infinity;
+    const s = Math.floor(t + 0.05); // the last frame is a hair short of the full second
+    if (this.time) this.time.firstChild!.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     const now = this.starts.findLastIndex((s) => t >= s);
     this.steps.forEach((b, i) => {
       const to = this.starts[i + 1] ?? end;
@@ -87,6 +99,7 @@ class Player {
     const v = this.video;
     this.small.hidden = this.full.hidden = this.main && phone.matches;
     this.small.innerHTML = v.ended ? `${PLAY}<span>Watch again</span>` : v.paused ? `${PLAY}<span>Play video</span>` : `${PAUSE}<span>Pause video</span>`;
+    if (!this.main) this.small.setAttribute("aria-label", `${this.small.textContent}: ${this.name}`);
     // The large button is the way in; once it has started, the small one is enough.
     if (this.big) this.big.hidden = !phone.matches && (!v.paused || v.currentTime > 0);
     this.paint();

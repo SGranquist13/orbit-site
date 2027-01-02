@@ -1,6 +1,6 @@
 ---
 /** The home page's video: one small change in Orbit, from the task to a teammate’s approval and the merge, recorded by scripts/record-demo.mjs.
-    It plays once, silently, when the whole window is in view. The steps above it jump to their part.
+    It plays once, silently, when the whole window is in view. The window holds only the app; the timeline and buttons sit on the page below it.
     Phones get a still and open the video full screen. Without JavaScript there is a link to the file. */
 import { getImage } from "astro:assets";
 import Win from "./Win.astro";
@@ -19,25 +19,28 @@ const steps = Object.entries(data.marks).map(([key, at]) => ({ at, name: names[k
 const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length % 60)).padStart(2, "0")}`;
 ---
 
-<Win title="Orbit · sample project" class={`demo-video ${className}`}>
-  <ol class="dv-steps" aria-label="Steps in the video">
-    {steps.map((s, i) => <li><button type="button" data-at={s.at}><span class="n">{i + 1}</span>{s.name}<i aria-hidden="true"></i></button></li>)}
-  </ol>
+<div class:list={["demo-video", className]}>
+<div class="dv-frame">
+<Win title="Orbit · sample project">
   <div class="dv-screen">
     <video data-src={video} poster={still.src} width="2240" height="1260" muted playsinline preload="none" aria-label="Silent screen recording of Orbit with sample data. A developer asks for a way to resend expired invites. The agent builds it and Orbit’s own check passes. The developer opens the changes, reads the four files, ticking off what is fine, and comments that this would list the same person twice. The comment goes to the agent, which fixes it and adds a test. The developer reads the fix, marks the change as reviewed, then opens a pull request and asks a teammate, Maya, to review it. Merging stays off until Maya approves, then the developer merges."></video>
     <noscript><a class="dv-plain" href={video}>Watch one task, start to merge</a></noscript>
     <div class="dv-still"><Media name="hero-phone" eager sizes="94vw" alt="Orbit’s Ship panel: the pull request is ready to merge, 7 checks passed and Maya approved it." /></div>
-    <button type="button" class="dv-play" hidden><svg viewBox="0 0 8 9" aria-hidden="true"><path d="M0 0l8 4.5L0 9z" /></svg><span><b>Watch one task, start to merge</b> {clock}</span></button>
   </div>
 </Win>
+<button type="button" class="dv-play" hidden><svg viewBox="0 0 8 9" aria-hidden="true"><path d="M0 0l8 4.5L0 9z" /></svg><span><b>Watch one task, start to merge</b> {clock}</span></button>
+</div>
+<div class="dv-player" role="group" aria-label="Video controls">
+  <ol class="dv-steps" aria-label="Steps in the video">
+    {steps.map((s) => <li><button type="button" data-at={s.at}><i aria-hidden="true"></i>{s.name}</button></li>)}
+  </ol>
+  <div class="dv-controls"><span class="dv-time" aria-hidden="true"><span>0:00</span> / {clock}</span></div>
+</div>
+</div>
 
 <style is:global>
-  .dv-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-  .dv-steps li + li { border-left: 1px solid var(--line); }
-  .dv-steps button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 11px; background: none; border: 0; color: var(--quiet); font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; }
-  .dv-steps .n { font: 500 11px/1 var(--font-mono); }
-  .dv-steps button:hover, .dv-steps button[aria-current] { color: var(--fg); }
-  .dv-steps i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--fg); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  .demo-video { display: flex; flex-direction: column; height: 100%; }
+  .dv-frame { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 30px; background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
   .dv-screen { position: relative; }
   .dv-screen video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--app); }
   .dv-still { display: none; }
@@ -47,15 +50,25 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
   .dv-play:hover { border-color: var(--quiet); }
   .dv-play b { font-weight: 500; color: var(--fg); }
   .dv-play svg { flex: none; width: 11px; height: 12px; fill: var(--fg); }
-  .dv-steps li:nth-child(5) { border-left: 0; }
-  .dv-steps li:nth-child(n + 5) { border-top: 1px solid var(--line); }
-  .dv-steps li:last-child { grid-column: span 2; }
-  .dv-tools { grid-column: 3; justify-self: end; display: flex; gap: 12px; }
+
+  /* The player: part of the page, never of the window above it. */
+  .dv-player { padding: 12px 30px 14px; border-top: 1px dotted var(--dot); }
+  .dv-steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .dv-steps button { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; text-wrap: balance; padding: 8px 6px 4px 0; background: none; border: 0; color: var(--quiet); font-size: 12.5px; line-height: 1.35; text-align: left; cursor: pointer; }
+  .dv-steps li { display: flex; align-items: flex-start; }
+  .dv-steps button:hover, .dv-steps button[aria-current] { color: var(--fg); }
+  .dv-steps i { flex: none; height: 3px; margin: 0 -6px 9px 0; background: linear-gradient(var(--fg), var(--fg)) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat var(--line-strong); }
+  .dv-steps button:hover i { background-color: var(--quiet); }
+  .dv-controls { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+  .dv-controls .demo-toggle { height: 32px; padding: 0 12px; font: 500 13px/1 var(--font-sans, inherit); color: var(--fg); border-color: var(--line-strong); }
+  .dv-controls .dv-full { margin-left: auto; }
+  .dv-time { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--quiet); }
   @media (max-width: 639px) {
-    .dv-steps { display: none; }
+    .dv-player { display: none; }
+    .dv-frame { padding: 16px 12px; }
     .dv-still { display: block; }
     .dv-screen:not(.inline) video:not(:fullscreen) { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
     .dv-screen.inline .dv-still { display: none; }
-    .dv-play { position: static; transform: none; justify-content: center; width: 100%; height: 52px; padding: 0 12px; border-width: 1px 0 0; border-radius: 0; box-shadow: none; }
+    .dv-play { position: static; transform: none; justify-content: center; width: 100%; height: 52px; margin-top: 18px; padding: 0 12px; box-shadow: none; }
   }
 </style>

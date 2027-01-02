@@ -9,6 +9,10 @@ const OUT = "src/assets/video";
 // DRY=1 runs the story fast and writes only media/dry-*.mp4, to check it before a real recording.
 const DRY = !!process.env.DRY, SPEED = DRY ? 5 : 1;
 
+// Browsers read web video as limited range BT.709; the captured JPEGs are full range BT.601 and would play too dark.
+// The lutyuv step rounds near-neutral greys to neutral; without it they turn faintly green.
+const BT709 = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
+
 /** `edits` change the mock's served source, as [glob, [[from, to], …]]. Each of `crops` ([x, y, w, h] in app
  * pixels) becomes its own file, as wide as `out`; "-s" is the phone's. */
 export async function record({ name, query, width, height, crops = { "": [0, 0, width, height] }, out, edits = [], poster = false, init, arg, start = [width * 0.7, height * 0.7], setup, story }) {
@@ -111,7 +115,7 @@ export async function record({ name, query, width, height, crops = { "": [0, 0, 
     const [x, y, w, h] = crop.map((n) => Math.round(n * 2));
     const width2 = Math.min(out, w) & ~1, height2 = Math.round(width2 * h / w / 2) * 2;
     const to = failed || DRY ? `media/${DRY ? "dry" : "error"}-${name}${suffix}.mp4` : `${OUT}/${name}${suffix}.mp4`;
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", `${tmp}/list.txt`, "-ss", (t0 - frames[0]).toFixed(3), "-vf", `fps=30,crop=${w}:${h}:${x}:${y},scale=${width2}:${height2}:flags=lanczos,format=yuv420p`, "-c:v", "libx264", "-preset", DRY ? "ultrafast" : "medium", "-crf", "21", "-tune", "animation", "-movflags", "+faststart", "-an", to], { stdio: "inherit" });
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", `${tmp}/list.txt`, "-ss", (t0 - frames[0]).toFixed(3), "-vf", `fps=30,crop=${w}:${h}:${x}:${y},scale=${width2}:${height2}:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p,lutyuv=v='if(eq(val,127),128,val)'`, ...BT709, "-c:v", "libx264", "-preset", DRY ? "ultrafast" : "medium", "-crf", "21", "-tune", "animation", "-chromaoffset", "-4", "-movflags", "+faststart", "-an", to], { stdio: "inherit" });
     if (!failed && !DRY && poster) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", to, "-frames:v", "1", `${OUT}/${name}${suffix}-poster.png`], { stdio: "inherit" });
   }
   rmSync(tmp, { recursive: true, force: true });

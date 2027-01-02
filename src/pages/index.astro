@@ -263,7 +263,7 @@ const faq = [
   .hero .ctas { margin-top: 24px; }
   .hero-note { margin-top: 16px; font-size: 13.5px; }
   .hero-stage { display: flex; flex-direction: column; justify-content: center; border-left: 1px dotted var(--dot); }
-  .hero-stage :global(.win) { border-bottom: 1px solid var(--line-strong); border-radius: var(--r); }
+  .hero-stage :global(.win) { border-bottom: 1px solid var(--line-strong); border-radius: 8px; }
   @media (max-width: 1199px) {
     .hero { grid-template-columns: minmax(0, 1fr); }
     .hero .h1 { font-size: clamp(38px, 6vw, 58px); }
@@ -308,7 +308,7 @@ const faq = [
   .caveat { align-self: stretch; padding: 16px var(--pad) 8px; border-top: 1px dotted var(--dot); font-size: var(--small); color: var(--dim); }
   .record { display: flex; flex-direction: column; }
   .record :global(.stage) { flex: 1; justify-content: center; padding-bottom: 32px; }
-  .record :global(.win) { border-bottom: 1px solid var(--line-strong); border-radius: var(--r); }
+  .record :global(.win) { border-bottom: 1px solid var(--line-strong); border-radius: 8px; }
   @media (max-width: 639px) { .record :global(.stage) { padding-bottom: 20px; } }
   /* ---------- Split cells and ruled tables ---------- */
   .faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: clamp(32px, 2.8vw, 48px) var(--pad); box-sizing: border-box; }

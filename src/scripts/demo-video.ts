@@ -4,8 +4,11 @@
  * less motion, or after they pause one (that choice is remembered).
  */
 const KEY = "orbit-demos";
-const PLAY = '<svg viewBox="0 0 8 9" aria-hidden="true"><path d="M0 0l8 4.5L0 9z"/></svg>';
-const PAUSE = '<svg viewBox="0 0 8 9" aria-hidden="true"><path d="M0 0h2.6v9H0zM5.4 0H8v9H5.4z"/></svg>';
+const icon = (shapes: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${shapes}</svg>`;
+const PLAY = icon('<path class="solid" d="M7 4l13 8-13 8z"/>');
+const PAUSE = icon('<rect class="solid" x="6" y="5" width="3" height="14"/><rect class="solid" x="15" y="5" width="3" height="14"/>');
+const AGAIN = icon('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>');
+const FULL = icon('<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>');
 const phone = window.matchMedia("(max-width: 639px)");
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -27,7 +30,7 @@ class Player {
     this.win = video.closest<HTMLElement>(".win")!;
     this.box = video.closest<HTMLElement>(".demo-video") ?? this.win;
     this.time = this.box.querySelector(".dv-time");
-    this.name = this.win.querySelector(".name")?.textContent ?? "";
+    this.name = this.win.dataset.title ?? "";
     this.big = this.box.querySelector(".dv-play");
     this.main = !!this.big;
     this.steps = [...this.box.querySelectorAll<HTMLButtonElement>(".dv-steps button")];
@@ -41,7 +44,8 @@ class Player {
       if (document.fullscreenEnabled) {
         this.full.type = "button";
         this.full.className = "demo-toggle dv-full";
-        this.full.textContent = "Full screen";
+        this.full.innerHTML = `${FULL}<span>Full screen</span>`;
+        this.full.title = "Full screen";
         this.full.addEventListener("click", () => {
           this.source();
           void video.requestFullscreen().then(() => { video.controls = true; if (!video.ended) this.play(); }).catch(() => {});
@@ -98,7 +102,8 @@ class Player {
   label() {
     const v = this.video;
     this.small.hidden = this.full.hidden = this.main && phone.matches;
-    this.small.innerHTML = v.ended ? `${PLAY}<span>Watch again</span>` : v.paused ? `${PLAY}<span>Play video</span>` : `${PAUSE}<span>Pause video</span>`;
+    this.small.innerHTML = v.ended ? `${AGAIN}<span>Watch again</span>` : v.paused ? `${PLAY}<span>Play video</span>` : `${PAUSE}<span>Pause video</span>`;
+    this.small.title = this.small.textContent ?? "";
     if (!this.main) this.small.setAttribute("aria-label", `${this.small.textContent}: ${this.name}`);
     // The large button is the way in; once it has started, the small one is enough.
     if (this.big) this.big.hidden = !phone.matches && (!v.paused || v.currentTime > 0);

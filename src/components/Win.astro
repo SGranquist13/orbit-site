@@ -1,20 +1,30 @@
 ---
-/** A plain window: title bar with three small squares and a name, then whatever is in the slot.
-    Its bottom edge is left open because the cell it sits in cuts it off. */
+/** Orbit's window as Windows draws it: the app icon and name, then minimize, maximize and close.
+    The bar is only a picture, so nothing in it can be used. The bottom edge is left open because the
+    cell the window sits in cuts it off. `title` names the view for the video controls. */
+import icon from "../assets/brand/app-icon.png";
+
 interface Props { title?: string; class?: string }
 const { title = "Orbit", class: className = "" } = Astro.props;
 ---
 
-<div class:list={["win", className]}>
-  <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name" aria-hidden="true">{title}</span></div>
+<div class:list={["win", className]} data-title={title}>
+  <div class="bar" aria-hidden="true">
+    <img src={icon.src} alt="" width="16" height="16" />
+    <span>Orbit</span>
+    <svg viewBox="0 0 10 10"><path d="M0 5h10" /></svg>
+    <svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1.2" /></svg>
+    <svg viewBox="0 0 10 10"><path d="M.3.3l9.4 9.4M9.7.3L.3 9.7" /></svg>
+  </div>
   <div class="body"><slot /></div>
 </div>
 
 <style>
-  .win { border: 1px solid var(--line-strong); border-bottom: 0; border-radius: var(--r) var(--r) 0 0; background: var(--app); box-shadow: 0 0 0 7px rgb(255 255 255 / .028); display: flex; flex-direction: column; min-height: 0; }
-  .bar { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 36px; padding: 0 12px; border-bottom: 1px solid var(--line); }
-  .dots { display: flex; gap: 6px; }
-  .dots i { width: 7px; height: 7px; border: 1px solid var(--line-strong); }
-  .name { min-width: 0; max-width: 100%; padding: 3px 22px; border: 1px solid var(--line); border-radius: 2px; font: 500 10.5px/1.4 var(--font-mono); color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .win { border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--app); box-shadow: 0 0 0 7px rgb(255 255 255 / .028); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .bar { flex: none; display: flex; align-items: center; height: 32px; padding-left: 12px; background: #202022; color: var(--fg); font: 400 12px/1 "Segoe UI Variable Text", "Segoe UI", var(--font-sans); user-select: none; }
+  .bar img { width: 16px; height: 16px; margin-right: 9px; }
+  .bar span { margin-right: auto; }
+  .bar svg { box-sizing: content-box; width: 10px; height: 10px; padding: 0 18px; fill: none; stroke: currentColor; stroke-width: 1; }
   .body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  @media (max-width: 639px) { .bar svg { padding: 0 11px; } }
 </style>

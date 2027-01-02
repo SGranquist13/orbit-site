@@ -49,19 +49,20 @@ const video = (suffix = "") => videos[`../assets/video/${name}${suffix}.mp4`]?.d
   .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; opacity: 0; transition: opacity .25s; }
   .media video.on { opacity: 1; }
 
+  /* Standard player icons. The words stay for screen readers. */
   .demo-toggle {
-    display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 2px; color: var(--quiet); cursor: pointer;
-    font: 500 10.5px/1 var(--font-mono); white-space: nowrap; position: relative; z-index: 6;
+    display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; position: relative; z-index: 6;
+    background: transparent; border: 0; border-radius: var(--r); color: var(--dim); cursor: pointer;
   }
   .demo-toggle[hidden] { display: none; }
-  .demo-toggle:hover { color: var(--fg); border-color: var(--line-strong); }
-  .demo-toggle svg { width: 8px; height: 9px; fill: currentColor; }
+  .demo-toggle:hover { color: var(--fg); background: var(--raised); }
+  .demo-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .demo-toggle .solid { fill: currentColor; }
+  .demo-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Beside a card's name, or on the page under a window that has no card. */
-  .p-top .demo-toggle { margin: -4px 0 -4px auto; }
+  .p-top .demo-toggle { margin: -5px 0 -5px auto; }
   .products .product .p-top .demo-toggle + .arrow { margin-left: 0; }
-  .stage > .demo-toggle { align-self: flex-end; margin-top: 18px; }
-  /* A 44px target without a taller bar. */
-  .demo-toggle::after { content: ""; position: absolute; inset: -9px -6px; }
-  @media (max-width: 639px) { .demo-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .demo-toggle { width: 32px; justify-content: center; padding: 0; } }
+  .stage > .demo-toggle { align-self: flex-end; margin-top: 18px; background: var(--raised); }
+  /* A 44px target without a larger button. */
+  .demo-toggle::after { content: ""; position: absolute; inset: -7px; }
 </style>

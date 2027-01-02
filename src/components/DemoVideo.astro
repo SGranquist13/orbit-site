@@ -21,7 +21,7 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
 
 <div class:list={["demo-video", className]}>
 <div class="dv-frame">
-<Win title="Orbit · sample project">
+<Win title="One task, start to merge">
   <div class="dv-screen">
     <video data-src={video} poster={still.src} width="2240" height="1260" muted playsinline preload="none" aria-label="Silent screen recording of Orbit with sample data. A developer asks for a way to resend expired invites. The agent builds it and Orbit’s own check passes. The developer opens the changes, reads the four files, ticking off what is fine, and comments that this would list the same person twice. The comment goes to the agent, which fixes it and adds a test. The developer reads the fix, marks the change as reviewed, then opens a pull request and asks a teammate, Maya, to review it. Merging stays off until Maya approves, then the developer merges."></video>
     <noscript><a class="dv-plain" href={video}>Watch one task, start to merge</a></noscript>
@@ -59,9 +59,11 @@ const clock = `${Math.floor(data.length / 60)}:${String(Math.round(data.length %
   .dv-steps button:hover, .dv-steps button[aria-current] { color: var(--fg); }
   .dv-steps i { flex: none; height: 3px; margin: 0 -6px 9px 0; background: linear-gradient(var(--fg), var(--fg)) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat var(--line-strong); }
   .dv-steps button:hover i { background-color: var(--quiet); }
-  .dv-controls { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
-  .dv-controls .demo-toggle { height: 32px; padding: 0 12px; font: 500 13px/1 var(--font-sans, inherit); color: var(--fg); border-color: var(--line-strong); }
-  .dv-controls .dv-full { margin-left: auto; }
+  .dv-controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .dv-controls .demo-toggle { width: 36px; height: 36px; color: var(--fg); }
+  .dv-controls .demo-toggle:first-child { margin-left: -9px; }
+  .dv-controls .demo-toggle svg { width: 18px; height: 18px; }
+  .dv-controls .dv-full { margin: 0 -9px 0 auto; }
   .dv-time { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--quiet); }
   @media (max-width: 639px) {
     .dv-player { display: none; }

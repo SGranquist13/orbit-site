@@ -1,0 +1,18 @@
+---
+/** A dotted cell holding a window onto one picture of the app. */
+import Win from "./Win.astro";
+import Media from "./Media.astro";
+import type shots from "../data/home-shots.json";
+
+interface Props { name: keyof typeof shots; alt: string; title: string; sizes: string; demo?: boolean; class?: string }
+const { name, alt, title, sizes, demo, class: className = "" } = Astro.props;
+---
+
+<div class:list={["stage", className]}>
+  <Win title={title}><Media name={name} alt={alt} sizes={sizes} demo={demo} /></Win>
+</div>
+
+<style>
+  .stage { display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; padding: var(--stage-top, 32px) var(--pad) 0; overflow: hidden; background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
+  @media (max-width: 639px) { .stage { padding: 20px 12px 0; } }
+</style>

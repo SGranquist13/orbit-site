@@ -1,0 +1,8 @@
+{
+  "hero-phone": {"frames": ["hero-phone"], "d": [980, 52, 300, 304]},
+  "toolbox": {"frames": ["toolbox-0"], "d": [480, 60, 560, 312], "s": [486, 60, 532, 372]},
+  "approval": {"frames": ["approval-0"], "sFrames": ["approval-0-phone"], "d": [232, 56, 728, 406], "s": [232, 56, 576, 406]},
+  "record": {"frames": ["record-0"], "card": "record-card", "d": [760, 400], "s": [576, 388]},
+  "mission": {"frames": ["mission"], "d": [232, 0, 728, 406], "s": [232, 44, 430, 340]},
+  "code": {"frames": ["code"], "d": [300, 42, 740, 412], "s": [300, 42, 430, 340]}
+}

@@ -1,42 +1,92 @@
 ---
-import { GITHUB_URL, DOWNLOAD_URL } from "../config";
+import { GITHUB_URL, DOWNLOAD_URL, RELEASES_URL, VERSION } from "../config";
+import { asset } from "../lib/url";
+
+const home = asset("");
+const blob = (f: string) => `${GITHUB_URL}/blob/main/${f}`;
+const columns = [
+  {
+    title: "Product",
+    links: [
+      ["All features", asset("features/")],
+      ["How it works", `${home}#how`],
+      ["Code view", `${home}#ide`],
+      ["Before you merge", `${home}#review`],
+      ["Access and data", asset("access/")],
+      ["Voice", asset("features/#ch-craft")],
+      ["Questions", `${home}#faq`],
+    ],
+  },
+  {
+    title: "Open source",
+    links: [
+      ["Source on GitHub", GITHUB_URL],
+      ["MIT license", blob("LICENSE")],
+      ["Issues", `${GITHUB_URL}/issues`],
+      ["Contributing", blob("CONTRIBUTING.md")],
+      ["Report a vulnerability", blob("SECURITY.md")],
+    ],
+  },
+  {
+    title: "Releases",
+    links: [
+      ["Latest release", DOWNLOAD_URL],
+      [`What’s new in ${VERSION}`, RELEASES_URL],
+      ["All releases", `${GITHUB_URL}/releases`],
+      ["Changelog", blob("CHANGELOG.md")],
+      ["Build from source", `${GITHUB_URL}#build-from-source`],
+    ],
+  },
+];
 ---
 
-<footer class="footer">
-  <div class="container">
-    <div class="dither-rule"></div>
-    <div class="row">
-      <a href="#top" class="brand" aria-label="Orbit home">
-        <svg class="mark" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true">
-        <g transform="rotate(-23 16 16)">
-          <path d="M6 16a10 10 0 0 1 20 0c-4 1.9-16 1.9-20 0Zm1 4c4 1.2 14 1.2 18 0a10 10 0 0 1-18 0Z" />
-          <path d="M8 12C-5 14 0 20 16 20s21-6 8-8v1.5c8 1.7 6 4.9-8 4.9S0 15.2 8 13.5Z" />
-        </g>
-      </svg>
-        <span>orbit</span>
-      </a>
-      <p class="by">Built by Steven Granquist</p>
-      <nav class="links" aria-label="Footer">
-        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">Download</a>
-      </nav>
-      <p class="copy">© 2026</p>
+<footer class="wrap">
+  <div class="sec foot">
+    <div class="col lead-col">
+      <p class="tagline">Hand off the work.<br /><span>Keep the final say.</span></p>
+      <a class="btn btn-primary" href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">Download for Windows</a>
     </div>
+    {columns.map((c) => (
+      <Fragment>
+        <div class="gutter" aria-hidden="true"></div>
+        <nav class="col" aria-label={c.title}>
+          <h2>{c.title}</h2>
+          <ul>
+            {c.links.map(([label, href]) => (
+              <li><a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </Fragment>
+    ))}
   </div>
+  <div class="sec legal">
+    <span>© 2026 · Built by Steven Granquist</span>
+    <span>MIT licensed</span>
+    <span>Windows 10 and 11</span>
+  </div>
+  <div class="strip" aria-hidden="true"></div>
 </footer>
 
 <style>
-  .footer { padding-bottom: 40px; position: relative; z-index: 2; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding-top: 32px; font-size: 14px; }
-  .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; font-size: 18px; letter-spacing: -0.03em; }
-  .brand .mark { width: 24px; height: 24px; }
-  .by, .copy { margin: 0; color: var(--mute); }
-  .links { display: flex; gap: 24px; margin-left: auto; }
-  .links a { color: var(--dim); transition: color .15s; }
-  .links a:hover { color: var(--fg); }
+  .foot { display: grid; grid-template-columns: minmax(0, 1.35fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr); }
+  .col { padding: 28px var(--pad) 22px; }
+  .gutter { border-inline: 1px dotted var(--dot); background: repeating-linear-gradient(45deg, transparent 0 4px, var(--line) 4px 5px); }
+  h2 { font-size: var(--small); font-weight: 500; color: var(--fg); margin-bottom: 10px; }
+  li a { display: flex; align-items: center; min-height: 29px; font-size: var(--small); }
+  li a:hover { color: var(--fg); }
+  .tagline { font-size: 25px; font-weight: 400; line-height: 1.2; letter-spacing: -0.025em; color: var(--fg); margin-bottom: 26px; }
+  .tagline span { color: var(--quiet); }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; border-top: 0; padding: 16px var(--pad); font: 500 10.5px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em; }
+  @media (max-width: 1023px) {
+    .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gutter { display: none; }
+    .col { margin: -1px 0 0 -1px; border: 1px dotted var(--dot); border-width: 1px 0 0 1px; }
+    li a { min-height: 44px; }
+  }
   @media (max-width: 639px) {
-    .row { flex-direction: column; align-items: flex-start; gap: 16px; }
-    .links { margin-left: 0; }
+    .lead-col { display: none; }
+    .col { padding-block: 28px 24px; }
+    .legal { flex-direction: column; }
   }
 </style>
-

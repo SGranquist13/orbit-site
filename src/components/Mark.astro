@@ -1,0 +1,12 @@
+---
+/** The simplified black-hole silhouette the app's sidebar uses. */
+interface Props { size?: number }
+const { size = 26 } = Astro.props;
+---
+
+<svg viewBox="0 0 32 32" width={size} height={size} fill="currentColor" aria-hidden="true">
+  <g transform="rotate(-23 16 16)">
+    <path d="M6 16a10 10 0 0 1 20 0c-4 1.9-16 1.9-20 0Zm1 4c4 1.2 14 1.2 18 0a10 10 0 0 1-18 0Z"></path>
+    <path d="M8 12C-5 14 0 20 16 20s21-6 8-8v1.5c8 1.7 6 4.9-8 4.9S0 15.2 8 13.5Z"></path>
+  </g>
+</svg>

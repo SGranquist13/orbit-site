@@ -1,0 +1,69 @@
+---
+/** What Orbit can access and what leaves the PC. Every row states what the app's own security
+    documents state (SECURITY.md, docs/security.md, README.md), limits included. */
+import { GITHUB_URL, VERSION } from "../config";
+
+const ext = { target: "_blank", rel: "noopener noreferrer" };
+const groups = [
+  {
+    title: "On your PC",
+    rows: [
+      ["Your account", "Orbit runs as your Windows user. Check and setup commands run on your PC.", "A worktree separates branches and files. It is not a sandbox. Skill packs you install are instructions the agents will act on."],
+      ["New projects", "A new project runs nothing until you trust it: no agent, checks, scripts or terminal.", "Reading and editing its files stays allowed. Projects added before this rule count as trusted."],
+      ["Access level", "A new install asks you to choose one before the first agent starts.", "With full access, an agent runs unattended, can run any command your account can and can change files outside its worktree."],
+      ["Approvals", "Your rules decide which actions wait for you to allow or deny them.", "They cover only the actions the agent’s CLI forwards to Orbit."],
+      ["Read-only roles", "Enforced by the agent’s sandbox and tool allowlist, not by a line in the prompt.", "Permissions and MCP servers set in Codex’s own configuration are outside them."],
+      ["Stored data", "Conversations, settings and worktrees are kept in ~/.orbit.", "Unsent messages sit unencrypted in the app’s WebView2 profile."],
+      ["Secrets", "Windows DPAPI protects selected settings. Saved model keys and MCP values are not shown back in the window.", "Transcripts and attachments can hold secrets in readable form. MCP values reach Claude in a plain file and Codex on its command line."],
+    ],
+  },
+  {
+    title: "What leaves it",
+    rows: [
+      ["Telemetry", "None. A problem report is built on your PC and Orbit sends none of it.", "If you paste it into a GitHub issue, the issue is public."],
+      ["Your agents", "Your task, attachments, context and tool output go to the agent.", "Their providers can receive code from your repository."],
+      ["Small model tasks", "Names, commit messages, PR drafts and summaries use your own plan: Claude by default, or a model you choose.", "Some fall back to Claude when your model fails, so do not assume they stay local."],
+      ["GitHub", "Sync and GitHub features use git and your own gh sign-in.", "Shipping, reviews and comments publish content to your remotes. Pictures of GitHub users may load from GitHub."],
+      ["Integrations", "Slack, Linear, MCP servers and SSH or Docker targets, once you set them up.", "Slack and Linear are read for requests and can be sent reports and links."],
+      ["Remote access", "Off by default, as is the local MCP server.", "Turned on, remote access listens on your network and paired devices can read events and send tasks."],
+      ["Voice", "Speech is processed on your PC.", "Downloading voice models contacts the model hosts."],
+      ["Updates", `Version ${VERSION} was built without an update key and does not check for updates.`, "You get new versions from the releases page."],
+    ],
+  },
+];
+---
+
+<section id="trust" class="sec">
+  <div class="head">
+    <span class="label">Access and data</span>
+    <h1 class="h2">What Orbit can access, <span class="mute">and what leaves your PC.</span></h1>
+  </div>
+  {groups.map((g) => (
+    <table>
+      <caption class="label">{g.title}</caption>
+      <thead class="sr-only"><tr><th scope="col">Area</th><th scope="col">What happens</th><th scope="col">The limit</th></tr></thead>
+      <tbody>
+        {g.rows.map(([area, does, limit]) => <tr><th scope="row">{area}</th><td>{does}</td><td>{limit}</td></tr>)}
+      </tbody>
+    </table>
+  ))}
+  <p class="docs">
+    The full detail: <a href={`${GITHUB_URL}/blob/main/SECURITY.md`} {...ext}>SECURITY.md</a>
+    <a href={`${GITHUB_URL}/blob/main/docs/security.md`} {...ext}>docs/security.md</a>
+  </p>
+</section>
+
+<style>
+  table { display: block; width: 100%; border-collapse: collapse; border-top: 1px dotted var(--dot); }
+  caption, tbody { display: block; width: 100%; }
+  caption { text-align: left; padding: 14px var(--pad) 10px; color: var(--fg); box-sizing: border-box; }
+  tbody { padding: 0 var(--pad); box-sizing: border-box; }
+  tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 9px 0; border-top: 1px solid var(--line); }
+  th, td { padding: 0; text-align: left; font-size: var(--small); line-height: 1.5; vertical-align: baseline; }
+  th { font-weight: 500; color: var(--fg); }
+  td { color: var(--dim); }
+  td + td { color: var(--quiet); }
+  @media (min-width: 900px) { tr { grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: baseline; } }
+  .docs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding: 8px var(--pad); border-top: 1px dotted var(--dot); font-size: var(--small); }
+  .docs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+</style>

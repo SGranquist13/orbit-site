@@ -1,424 +1,161 @@
 ---
 import { Picture } from "astro:assets";
-import type { ImageMetadata } from "astro";
 import Layout from "../components/Layout.astro";
 import Nav from "../components/Nav.astro";
-import Button from "../components/Button.astro";
-import Eyebrow from "../components/Eyebrow.astro";
-import GithubMark from "../components/GithubMark.astro";
-import DitherField from "../components/DitherField.astro";
-import DitherReveal from "../components/DitherReveal.astro";
-import OrbitArt from "../components/OrbitArt.astro";
-import WindowFrame from "../components/WindowFrame.astro";
-import Kbd from "../components/Kbd.astro";
 import Footer from "../components/Footer.astro";
-import Marquee from "../components/Marquee.astro";
-import { GITHUB_URL, VERSION } from "../config";
+import Closing from "../components/Closing.astro";
+import Win from "../components/Win.astro";
+import Kbd from "../components/Kbd.astro";
+import { VERSION } from "../config";
 import { asset } from "../lib/url";
-import { chapters, featureCount, areaCount, previewCount } from "../data/features";
+import { chapters, featureCount, areaCount } from "../data/features";
 import { shot } from "../lib/shots";
 
-const workspace = shot("orbit-workspace.png");
-
-// "Everything in Orbit": crop geometry. The box aspect follows the crop; the image is scaled to fill it.
+// The box aspect follows each crop; the image is scaled to fill it.
 const SRC = { w: 2560, h: 1600 };
 const chapterMedia = chapters.map((c) => {
   const [l, t, w, h] = c.media.crop ?? [0, 0, 100, 100];
-  return {
-    ...c,
-    img: shot(c.media.shot),
-    aspect: (w * SRC.w) / (h * SRC.h),
-    imgWidthPct: 10000 / w,
-    left: (l / w) * 100,
-    top: (t / h) * 100,
-    cropW: w,
-  };
+  return { ...c, img: shot(c.media.shot), aspect: (w * SRC.w) / (h * SRC.h), scale: 100 / w, l, t };
 });
 const stats = [
-  { n: featureCount, label: "FEATURES" },
-  { n: areaCount, label: "AREAS" },
-  { n: previewCount, label: "STILL IN PREVIEW" },
+  { n: featureCount, label: "Features" },
+  { n: areaCount, label: "Areas" },
 ];
-const keyLabel = (k: string[]) => k.join(" ");
 ---
 
-<Layout title="Every feature — Orbit" description={`Every feature in Orbit ${VERSION}: plan approval, Agent Toolbox, Mission control, the Inbox, review and shipping, with Preview features marked.`}>
+<Layout title="Every feature — Orbit" description={`Every feature in Orbit ${VERSION}: plan approval, Agent Toolbox, Mission control, the Inbox, review and shipping.`}>
   <Nav />
-  <main id="top">
-    <!-- EVERYTHING IN ORBIT -->
-    <section id="everything" class="section everything" data-everything>
-      <div class="container">
-        <Eyebrow>EVERYTHING IN ORBIT</Eyebrow>
-        <h1 class="h2 sec-h2">What Orbit does.<br /> <span class="mute">With what is still in Preview marked.</span></h1>
-        <dl class="stats" data-stats>
-          {
-            stats.map((s) => (
-              <div class="stat">
-                <dt class="eyebrow stat-label">{s.label}</dt>
-                <dd class="stat-num" data-count={s.n}>{s.n}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
+  <main id="main">
+    <span id="top"></span>
+    <div class="wrap">
+      <div class="strip" aria-hidden="true"></div>
 
-      <div class="container ev-wrap">
-        <!-- Small screens: sticky chip bar -->
-        <nav class="chips" data-chips aria-label="Chapters">
-          <div class="chips-track" data-chips-track>
-            {
-              chapterMedia.map((c, i) => (
-                <a class="chip" href={`#ch-${c.id}`} data-chip={c.id} data-active={i === 0 ? "" : undefined}>{c.title}</a>
-              ))
-            }
-          </div>
-        </nav>
-
-        <div class="ev-grid">
-          <!-- Desktop: sticky chapter index -->
-          <aside class="index" aria-label="Chapters">
-            <div class="index-inner">
-              <div class="index-progress" aria-hidden="true"><span data-index-fill></span></div>
-              <ol>
-                {
-                  chapterMedia.map((c, i) => (
-                    <li>
-                      <a class="index-row" href={`#ch-${c.id}`} data-index={c.id} data-active={i === 0 ? "" : undefined}>
-                        <span class="index-title">{c.title}</span>
-                        </a>
-                    </li>
-                  ))
-                }
-              </ol>
+      <section id="everything" class="sec">
+        <div class="head">
+          <span class="label">Everything in Orbit</span>
+          <h1 class="h2">What Orbit does. <span class="mute">By area, with shortcuts.</span></h1>
+        </div>
+        <dl class="cells stats">
+          {stats.map((s) => (
+            <div>
+              <dt class="label">{s.label}</dt>
+              <dd>{s.n}</dd>
             </div>
-          </aside>
+          ))}
+        </dl>
+      </section>
 
-          <div class="chapters">
-            {
-              chapterMedia.map((c, i) => (
-                <article class="chapter" id={`ch-${c.id}`} data-chapter={c.id}>
-                  <header class="ch-head">
-                    <div class="ch-title-row">
-                      <h3 class="ch-title">{c.title}</h3>
+      <div class="strip" aria-hidden="true"></div>
+
+      <!-- Narrow screens: sticky chip bar -->
+      <nav class="chips" aria-label="Chapters" data-chips-track>
+        {chapterMedia.map((c) => <a href={`#ch-${c.id}`} data-index={c.id}>{c.title}</a>)}
+      </nav>
+
+      <div class="sec list">
+        <aside class="index">
+          <nav aria-label="Chapters">
+            {chapterMedia.map((c) => <a href={`#ch-${c.id}`} data-index={c.id}>{c.title}</a>)}
+          </nav>
+        </aside>
+
+        <div class="chapters">
+          {chapterMedia.map((c) => (
+            <article class="chapter" id={`ch-${c.id}`} data-chapter={c.id}>
+              <header class="ch-head">
+                <h2 class="h2">{c.title}</h2>
+                <p>{c.lead}</p>
+              </header>
+              <div class="stage" style={`--most:${Math.round(720 * c.aspect)}px`}>
+                <Win title={c.title}>
+                  <div class="crop" style={`aspect-ratio:${c.aspect.toFixed(4)}`}>
+                    <Picture
+                      src={c.img}
+                      alt={c.media.alt}
+                      formats={["avif", "webp"]}
+                      widths={[640, 1280, 1920, 2560]}
+                      sizes={`(min-width: 1024px) ${Math.round(940 * c.scale)}px, ${Math.round(94 * c.scale)}vw`}
+                      loading="lazy"
+                      decoding="async"
+                      style={`width:${(c.scale * 100).toFixed(2)}%;transform:translate(-${c.l}%,-${c.t}%)`}
+                    />
+                  </div>
+                </Win>
+              </div>
+              <ul class="cells feats">
+                {c.features.map((f) => (
+                  <li>
+                    <div class="title">
+                      <h3>{f.title}</h3>
                     </div>
-                    <p class="ch-lead">{c.lead}</p>
-                  </header>
-
-                  <WindowFrame class="ch-frame" style={`aspect-ratio:${c.aspect.toFixed(4)}`}>
-                    <div class="ch-crop" data-crop>
-                      <Picture
-                        src={c.img}
-                        alt={c.media.alt}
-                        formats={["avif", "webp"]}
-                        widths={[1280, 1920, 2560]}
-                        sizes={`(min-width: 1024px) ${Math.round(c.imgWidthPct * 0.62)}vw, ${Math.round(c.imgWidthPct)}vw`}
-                        loading="lazy"
-                        decoding="async"
-                        style={`width:${c.imgWidthPct.toFixed(3)}%;left:-${c.left.toFixed(3)}%;top:-${c.top.toFixed(3)}%`}
-                      />
-                    </div>
-                  </WindowFrame>
-
-                  <ul class="ch-grid" data-feats>
-                    {c.features.map((f) => (
-                      <li class="feat">
-                        <div class="dither-rule"></div>
-                        <div class="feat-title">
-                          <h4>{f.title}</h4>
-                          {f.tag && <span class="tag">{f.tag}</span>}
-                        </div>
-                        <p>{f.body}</p>
-                        {f.keys && (
-                          <div class="feat-keys">
-                            {f.keys.map((k) => (
-                              <kbd class="kbd">{keyLabel(k)}</kbd>
-                            ))}
-                          </div>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))
-            }
-          </div>
+                    <p>{f.body}</p>
+                    {f.keys && <div class="keys"><Kbd keys={f.keys.map((k) => k.join(" "))} /></div>}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </div>
-    </section>
 
-    <!-- FINAL CTA -->
-    <section id="cta" class="cta">
-      <div class="cta-horizon" aria-hidden="true">
-        <DitherReveal cell={4} class="cta-reveal">
-          <DitherField variant="horizon" hi="dim" cell={3} strength={0.9} />
-        </DitherReveal>
-      </div>
-      <div class="container cta-inner">
-        <div class="cta-art">
-          <div class="field-wrap" aria-hidden="true">
-            <DitherField cell={3} strength={0.7} power={1.5} />
-          </div>
-          <div class="art">
-            <DitherReveal cell={4} class="cta-orbit"><OrbitArt size="var(--art)" /></DitherReveal>
-          </div>
-        </div>
-        <h2 class="h2">Run your next ten tasks in parallel.</h2>
-        <p class="lead">Orbit is open source under the MIT license. Download the Windows installer, or build it from source. The installer is not code-signed, so Windows may show an “unknown publisher” warning.</p>
-        <div class="ctas">
-          <Button href={GITHUB_URL}><GithubMark size={18} />View on GitHub</Button>
-          <Button href={asset("")} variant="secondary">Back to the overview</Button>
-        </div>
-      </div>
-    </section>
+      <div class="strip" aria-hidden="true"></div>
+
+      <Closing>
+        <a class="btn btn-secondary" href={asset("")}>Back to the overview</a>
+      </Closing>
+
+      <div class="strip" aria-hidden="true"></div>
+    </div>
   </main>
   <Footer />
 </Layout>
 
 <style>
-  /* ---------- Hero ---------- */
-  .hero { --art: min(520px, 78vw); position: relative; overflow: clip; padding-top: calc(64px + 80px); padding-bottom: 96px; }
-  .hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 10; }
-  .h1 { margin-top: 24px; }
-  .h1 .line { display: block; }
-  .hero-copy .lead { margin-top: 24px; }
-  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 36px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; padding: 26px var(--pad) 24px; }
+  .stats dd { font-size: clamp(36px, 4.6vw, 62px); font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
 
-  .stage { position: relative; margin-top: 16px; }
-  /* Radial glow centred on the black hole (0.475 of the art), starting 40px below the CTAs. */
-  .field-wrap {
-    --fw: min(1100px, 150vw);
-    position: absolute; z-index: 0; top: 24px; width: var(--fw); height: calc(var(--art) * 0.95 - 48px);
-    left: calc(50% - var(--fw) / 2); pointer-events: none;
-  }
-  .art { position: relative; display: flex; justify-content: center; height: var(--art); pointer-events: none; }
-  .window-wrap { position: relative; z-index: 10; margin-top: calc(var(--art) * -0.42); }
-  @media (max-width: 639px) { .window-wrap { margin-top: calc(var(--art) * -0.5); } }
-  .window-stage { position: relative; perspective: 1600px; max-width: var(--container); margin-inline: auto; }
-  .window-stage :global([data-hero-window]) { will-change: transform; }
+  .chips { position: sticky; top: 64px; z-index: 40; display: flex; overflow-x: auto; scrollbar-width: none; background: var(--bg); border: 1px dotted var(--dot); margin-bottom: -1px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips a { flex: none; display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-right: 1px dotted var(--dot); font-size: 14px; white-space: nowrap; }
+  .chips a[aria-current] { color: var(--fg); background: var(--raised); }
 
-  /* ---------- Statement ---------- */
-  .statement { padding-top: 64px; }
-  .statement-text {
-    max-width: min(1120px, 70vw); margin: 0; font-size: clamp(28px, 3.6vw, var(--statement-max, 48px)); font-weight: 540;
-    letter-spacing: -0.03em; line-height: 1.18; color: var(--fg); text-wrap: pretty;
-  }
-
-  /* ---------- Features (stacked first) ---------- */
-  .features { overflow-x: clip; padding-top: 64px; }
-  .feat-grid { display: block; }
-  .feat-h2 { margin-top: 20px; font-size: clamp(34px, 3.4vw, 46px); }
-  .feat-h2 > span { display: block; text-wrap: balance; }
-  /* Headline line masks (built by motion.ts). */
-  :global(.h2 .hl) { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-  :global(.h2 .hl-in) { display: block; }
-  .feat-list { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 56px; }
-  .item-head {
-    display: flex; align-items: baseline; gap: 16px; width: 100%; padding: 0; margin: 0; background: none; border: 0;
-    text-align: left; color: var(--fg); font: inherit; pointer-events: none;
-  }
-  .idx { font: 500 12px/1 var(--font-mono); letter-spacing: 0.08em; color: var(--mute); width: 24px; flex: none; }
-  .title { font-size: 22px; font-weight: 520; letter-spacing: -0.015em; line-height: 1.25; }
-  .item-body { display: block; }
-  .item-inner { padding-top: 14px; }
-  .body { margin: 0; color: var(--dim); max-width: 520px; text-wrap: pretty; }
-  .kbds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-  .item-media { display: grid; gap: 16px; margin-top: 24px; }
-  .feat-right, .counter { display: none; }
-
-  @media (min-width: 1024px) {
-    .features { padding-top: 0; }
-    .feat-pin { height: 100vh; min-height: 720px; display: flex; align-items: center; padding-top: 64px; }
-    .feat-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: center; }
-    .feat-left { grid-column: 1 / span 5; padding-right: 16px; }
-    .feat-right { display: block; grid-column: 6 / span 7; position: relative; }
-    .feat-list { gap: 0; margin-top: 32px; }
-    .item { position: relative; padding-left: 20px; }
-    .item::before, .item::after { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; }
-    .item::before { background: var(--line); }
-    .item::after { background: var(--fg); transform: scaleY(0); transform-origin: top; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
-    .item[data-active]::after { transform: scaleY(1); }
-    .item-head { padding: 9px 0; cursor: pointer; color: var(--mute); pointer-events: auto; transition: color .3s; }
-    .item-head:hover { color: var(--dim); }
-    .item[data-active] .item-head { color: var(--fg); }
-    .item-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.22, 1, .36, 1), opacity .4s; }
-    .item[data-active] .item-body { grid-template-rows: 1fr; opacity: 1; }
-    .item-inner { overflow: hidden; min-height: 0; padding: 0 0 8px 40px; }
-    .item-media { display: none; }
-    .counter { display: block; margin-top: 28px; font: 500 12px/1 var(--font-mono); letter-spacing: 0.08em; color: var(--mute); }
-    .counter span { color: var(--fg); }
-
-    .feat-field { position: absolute; z-index: 0; width: 124%; height: 150%; left: -12%; top: -25%; pointer-events: none; }
-    .feat-right :global(.feat-window) { position: relative; z-index: 1; }
-    .slide { position: absolute; inset: 0; opacity: 0; transform: scale(1.02); transition: opacity .7s ease, transform .9s cubic-bezier(.22, 1, .36, 1); }
-    .slide[data-active] { opacity: 1; transform: none; }
-    .slide :global(img), .slide :global(picture) { width: 100%; height: 100%; display: block; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .slide, .item::after, .item-body { transition: none; }
-  }
-
-  /* ---------- Why Orbit ---------- */
-  .why-table { margin-top: 64px; }
-  .why-row { display: grid; grid-template-columns: 1fr; gap: 10px; padding-block: 28px; position: relative; }
-  .why-row::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
-    background-image: radial-gradient(circle at 0.5px 0.5px, var(--line-strong) 0.5px, transparent 0.75px); background-size: 4px 1px; background-repeat: repeat-x; }
-  .why-head { display: none; }
-  .why-label { color: var(--mute); }
-  .why-before, .why-after { margin: 0; display: flex; gap: 14px; align-items: baseline; font-size: 16px; line-height: 1.55; }
-  .why-before { color: var(--mute); }
-  .why-after { color: var(--fg); font-size: 17px; }
-  .why-px { flex: none; width: 6px; height: 6px; transform: translateY(-2px); }
-  .px-before { background: var(--bad); }
-  .px-after { background: var(--ok); }
-  @media (min-width: 900px) {
-    .why-row { grid-template-columns: 200px 1fr 1.2fr; gap: 40px; align-items: baseline; padding-block: 30px; }
-    .why-head { display: grid; padding-block: 0 18px; }
-    .why-head::before { display: none; }
-    .why-orbit-head { color: var(--fg); }
-    .why-after { font-size: 18px; }
-  }
-
-  .center-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .center-head .h2 { margin-top: 20px; }
-  .center-head .lead { margin-top: 20px; }
-  .facts { list-style: none; margin: 96px 0 0; padding: 0; display: grid; gap: 40px; }
-  .fact :global(.fact-label) { display: block; margin-top: 20px; color: var(--fg); }
-  .fact p { margin: 12px 0 0; max-width: 30ch; }
-  @media (min-width: 768px) { .facts { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
-  @media (max-width: 639px) { .facts { margin-top: 64px; } }
-
-  /* ---------- Shared ---------- */
-  .sec-h2 { margin-top: 20px; }
-
-  /* ---------- How it works ---------- */
-  .steps { list-style: none; margin: 72px 0 0; padding: 0; display: grid; gap: 0; }
-  .num-row { display: flex; align-items: center; gap: 24px; }
-  .num { font: 500 64px/1 var(--font-mono); letter-spacing: -0.04em; color: var(--fg); will-change: transform; }
-  :global(html.js) .num { color: var(--line-strong); }
-  .rule {
-    flex: 1; height: 1px; margin-right: 24px;
-    background-image: radial-gradient(circle at 0.5px 0.5px, var(--line-strong) 0.5px, transparent 0.75px);
-    background-size: 4px 1px; background-repeat: repeat-x;
-  }
-  .step-text { margin-top: 28px; }
-  .step-text p { margin: 8px 0 0; max-width: 32ch; }
-  @media (min-width: 768px) {
-    .steps { grid-template-columns: repeat(3, 1fr); column-gap: 0; }
-  }
-  @media (max-width: 767px) {
-    .steps { margin-top: 56px; }
-    .step { display: grid; grid-template-columns: 76px 1fr; column-gap: 20px; padding-bottom: 40px; }
-    .step:last-child { padding-bottom: 0; }
-    .num-row { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .num { font-size: 48px; }
-    .rule {
-      width: 1px; height: auto; margin: 0 0 0 16px; background-image: radial-gradient(circle at 0.5px 0.5px, var(--line-strong) 0.5px, transparent 0.75px);
-      background-size: 1px 4px; background-repeat: repeat-y;
-    }
-    .step-text { margin-top: 6px; }
-  }
-
-  /* ---------- Everything in Orbit ---------- */
-  .everything { overflow-x: clip; }
-  .stats { display: flex; flex-wrap: wrap; gap: 32px 72px; margin: 64px 0 0; padding: 0; }
-  .stat { margin: 0; }
-  .stat-label { display: block; margin: 0; order: 2; }
-  .stat { display: flex; flex-direction: column-reverse; gap: 14px; }
-  .stat-num {
-    margin: 0; font: 500 clamp(44px, 6.2vw, 84px)/1 var(--font-mono); letter-spacing: -0.04em; color: var(--fg);
-    font-variant-numeric: tabular-nums; will-change: transform;
-  }
-  .ev-wrap { margin-top: 96px; }
-  .ev-grid { display: block; }
-
-  .chips {
-    position: sticky; top: 64px; z-index: 40; margin-inline: calc(var(--gutter) * -1); padding: 12px var(--gutter);
-    background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-    border-bottom: 1px dotted var(--line-strong);
-  }
-  .chips-track { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .chips-track::-webkit-scrollbar { display: none; }
-  .chip {
-    flex: none; padding: 8px 14px; border-radius: 9999px; border: 1px solid var(--line-strong); font: 500 13px/1 var(--font-sans);
-    color: var(--mute); white-space: nowrap; transition: color .2s, background-color .2s, border-color .2s;
-  }
-  .chip[data-active] { color: var(--fg); background: var(--raised); border-color: var(--mute); }
+  .list { display: grid; grid-template-columns: minmax(0, 1fr); }
   .index { display: none; }
+  .chapter { scroll-margin-top: 112px; }
+  .chapter + .chapter { border-top: 1px dotted var(--dot); }
+  .ch-head { padding: 40px var(--pad) 28px; }
+  .ch-head .h2 { font-size: clamp(27px, 2.7vw, 36px); }
+  .ch-head p { margin-top: 12px; max-width: 60ch; }
+  .stage { overflow: hidden; padding: 32px var(--pad) 0; border-top: 1px dotted var(--dot); background: var(--bg-low) radial-gradient(circle at 1px 1px, #25252a 1px, transparent 1.4px) 0 0 / 6px 6px; }
+  /* At most 720px of picture: the window gets narrower instead of cutting it off. */
+  .stage :global(.win) { width: 100%; max-width: var(--most); margin-inline: auto; box-sizing: border-box; }
+  .crop { position: relative; overflow: hidden; width: 100%; }
+  .crop :global(picture) { display: contents; }
+  .crop :global(img) { position: absolute; left: 0; top: 0; max-width: none; height: auto; }
+  .feats > li { padding: 22px var(--pad) 24px; }
+  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  h3 { font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--fg); }
+  .feats p { margin-top: 7px; font-size: 14.5px; max-width: 52ch; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 
-  .chapters { display: grid; gap: 88px; padding-top: 48px; }
-  .chapter { scroll-margin-top: 140px; }
-  .ch-title-row { display: flex; align-items: baseline; gap: 16px; }
-  .ch-idx { font: 500 12px/1 var(--font-mono); letter-spacing: 0.08em; color: var(--mute); }
-  .ch-title { margin: 0; font-size: clamp(26px, 2.4vw, 32px); font-weight: 540; letter-spacing: -0.03em; line-height: 1.1; color: var(--fg); }
-  .ch-lead { margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: var(--dim); max-width: 600px; text-wrap: pretty; }
-
-  .chapter :global(.ch-frame) { margin-top: 32px; width: 100%; }
-  .ch-crop { position: absolute; inset: 0; overflow: hidden; }
-  .ch-crop :global(picture) { display: contents; }
-  .ch-crop :global(img) { position: absolute; max-width: none; height: auto; }
-
-
-  .ch-grid { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: 40px; }
-  .feat { padding: 0 0 28px; }
-  .feat .dither-rule { margin-bottom: 24px; }
-  .feat-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
-  .feat h4 { margin: 0; font-size: 16px; font-weight: 540; letter-spacing: -0.01em; line-height: 1.35; color: var(--fg); }
-  .tag[data-soon] { border-style: dashed; }
-  .tag { font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); border: 1px solid var(--line-strong); border-radius: 9999px; padding: 4px 8px; }
-  .feat p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--dim); text-wrap: pretty; }
-  .feat-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-
+  @media (min-width: 640px) {
+    .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feats > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  /* A desktop capture cannot be read at phone width, so phones get the list alone. */
+  @media (max-width: 639px) { .stage { display: none; } }
   @media (min-width: 1024px) {
     .chips { display: none; }
-    .ev-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: start; }
-    .index { display: block; grid-column: 1 / span 3; position: sticky; top: 96px; align-self: start; }
-    .chapters { grid-column: 4 / span 9; gap: 120px; padding-top: 0; }
-    .chapter { scroll-margin-top: 96px; }
-    .ch-grid { grid-template-columns: repeat(2, 1fr); }
-    .index-inner { position: relative; padding-left: 20px; }
-    .index-progress { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line); }
-    .index-progress span { display: block; width: 100%; height: 100%; background: var(--fg); transform: scaleY(0); transform-origin: top; }
-    .index ol { list-style: none; margin: 0; padding: 0; }
-    .index-row { position: relative; display: flex; align-items: baseline; gap: 12px; padding: 9px 0; color: var(--mute); font-size: 15px; font-weight: 450; transition: color .25s; }
-    .index-row:hover { color: var(--dim); }
-    .index-row[data-active] { color: var(--fg); }
-    .index-row::before { content: ""; position: absolute; left: -20px; top: 6px; bottom: 6px; width: 2px; background: var(--fg); transform: scaleY(0); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
-    .index-row[data-active]::before { transform: scaleY(1); }
-    .index-idx { font: 500 12px/1 var(--font-mono); letter-spacing: 0.08em; width: 20px; flex: none; }
-    .index-title { flex: 1; }
-    .index-count { font: 500 12px/1 var(--font-mono); color: var(--mute); }
+    .list { grid-template-columns: 260px minmax(0, 1fr); }
+    .index { display: block; }
+    .index nav { position: sticky; top: 65px; padding: 26px 0; max-height: calc(100vh - 65px); overflow: auto; box-sizing: border-box; }
+    .index a { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 var(--pad); font-size: 14.5px; }
+    .index a::before { content: ""; width: 5px; height: 5px; background: var(--line-strong); }
+    .index a:hover { color: var(--fg); }
+    .index a[aria-current] { color: var(--fg); }
+    .index a[aria-current]::before { background: var(--fg); }
+    .chapters { border-left: 1px dotted var(--dot); min-width: 0; }
+    .chapter { scroll-margin-top: 64px; }
   }
-  @media (max-width: 639px) {
-    .stats { gap: 28px 40px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .chip, .index-row, .index-row::before { transition: none; }
-  }
-
-
-  /* ---------- Final CTA ---------- */
-  .cta { --art: min(520px, 78vw); position: relative; overflow: clip; padding-top: var(--section-y); padding-bottom: 300px; margin-top: var(--section-y); }
-  .cta-horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; z-index: 0; pointer-events: none; }
-  .cta-horizon :global(.cta-reveal) { position: absolute; inset: 0; }
-  .cta-inner { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .cta-art { position: relative; width: 100%; }
-  .cta-inner .h2 { margin-top: 32px; max-width: 14em; }
-  .cta-inner .lead { margin-top: 20px; }
-  .cta-inner .ctas { margin-top: 36px; }
-  @media (max-width: 639px) { .cta { padding-bottom: 240px; } .cta-horizon { height: 320px; } }
-
-  /* Large displays: component text steps up with the wider layout. */
-  @media (min-width: 1600px) {
-    .body { font-size: 18px; max-width: 580px; }
-    .ch-title { font-size: 36px; }
-    .ch-lead { font-size: 19px; }
-    .feat h4 { font-size: 17.5px; }
-    .feat p { font-size: 16px; }
-    .index-row { font-size: 16px; }
-    .why-before { font-size: 17px; }
-    .why-after { font-size: 19.5px; }
-    .why-row { grid-template-columns: 240px 1fr 1.2fr; }
-  }
-
 </style>
-

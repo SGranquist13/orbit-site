@@ -1,0 +1,19 @@
+---
+import Layout from "../components/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import Trust from "../components/Trust.astro";
+---
+
+<Layout title="Access and data — Orbit" description="What Orbit and its agents can access on your PC, and what leaves it.">
+  <Nav />
+  <main id="main">
+    <span id="top"></span>
+    <div class="wrap">
+      <div class="strip" aria-hidden="true"></div>
+      <Trust />
+      <div class="strip" aria-hidden="true"></div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

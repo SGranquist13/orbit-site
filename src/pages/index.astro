@@ -102,7 +102,7 @@ const faq = [
               <a class="btn btn-primary" href={DOWNLOAD_URL} {...ext}><DownloadIcon />Download for Windows</a>
               <a class="btn btn-secondary" href={GITHUB_URL} {...ext}><GithubMark size={17} />View on GitHub</a>
             </div>
-            <p class="hero-note enter enter-3">Free and open source. Needs Windows 10 or 11, git, and Claude Code or Codex signed in. Not yet 1.0, and <a href={asset("access/#download")}>the installer is not code-signed</a>.</p>
+            <p class="hero-note enter enter-3">Free and open source. Needs Windows 10 or 11, git, and Claude Code or Codex signed in.</p>
           </div>
           <div class="hero-stage"><DemoVideo /></div>
         </div>
@@ -327,7 +327,7 @@ const faq = [
   .facts-row > div { display: flex; flex-direction: column; justify-content: center; padding: 20px var(--pad); }
   .facts-row dd { margin-top: 6px; color: var(--fg); font-size: var(--small); line-height: 1.5; }
   .who .h3 { margin-top: 10px; }
-  .who p a, .hero-note a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+  .who p a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
   .who p { margin-top: 12px; max-width: 60ch; font-size: var(--small); }
   .who-links { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 8px; font-size: var(--small); }
   @media (max-width: 1023px) { .faq-list p a { display: inline-block; padding: 12px 0; } }

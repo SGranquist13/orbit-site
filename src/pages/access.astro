@@ -3,10 +3,9 @@ import Layout from "../components/Layout.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import Trust from "../components/Trust.astro";
-import { GITHUB_URL, VERSION } from "../config";
 ---
 
-<Layout title="Access and data — Orbit" description="What Orbit and its agents can access on your PC, what leaves it, and how to check your download.">
+<Layout title="Access and data — Orbit" description="What Orbit and its agents can access on your PC, and what leaves it.">
   <Nav />
   <main id="main">
     <span id="top"></span>
@@ -14,27 +13,7 @@ import { GITHUB_URL, VERSION } from "../config";
       <div class="strip" aria-hidden="true"></div>
       <Trust />
       <div class="strip" aria-hidden="true"></div>
-      <section id="download" class="sec">
-        <div class="head">
-          <span class="label">Check your download</span>
-          <h2 class="h2">The installer is not code-signed.</h2>
-        </div>
-        <div class="body">
-          <p>Windows SmartScreen may warn you about it. The {VERSION} release has SHA-256 checksums and a GitHub build attestation. With the GitHub CLI:</p>
-          <pre tabindex="0"><code>gh attestation verify Orbit_{VERSION}_x64-setup.exe -R SGranquist13/orbit</code></pre>
-          <p>It confirms that GitHub built the file from this repository. It says nothing about faults in the code.</p>
-          <a class="more" href={`${GITHUB_URL}/security/advisories/new`} target="_blank" rel="noopener noreferrer">Report a vulnerability privately <span aria-hidden="true">→</span></a>
-        </div>
-      </section>
-      <div class="strip" aria-hidden="true"></div>
     </div>
   </main>
   <Footer />
 </Layout>
-
-<style>
-  .body { padding: 0 var(--pad) 24px; font-size: var(--small); }
-  .body p { max-width: 70ch; }
-  pre { max-width: 760px; box-sizing: border-box; margin: 14px 0; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg-low); color: var(--dim); font: 400 12.5px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .more { margin-top: 8px; }
-</style>
